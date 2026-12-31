@@ -162,6 +162,71 @@ nav {
   gap: clamp(18px, 3vw, 48px);
   font-size: 0.94rem;
 }
+.projectLinks {
+  display: flex;
+  align-items: center;
+}
+.projectLinks a {
+  width: 44px;
+  height: 44px;
+  justify-content: center;
+  border-radius: 8px;
+}
+.projectLinks a:hover {
+  background-color: #211e40;
+}
+.projectLinks svg {
+  width: 19px;
+  height: 19px;
+}
+.projectLinks a:first-child svg {
+  width: 17px;
+  height: 17px;
+}
+.projectFooter {
+  width: min(1200px, 88%);
+  margin: 0 auto;
+  padding: 22px 0;
+  border-top: 1px solid var(--line);
+  color: #d6d3eb;
+}
+.projectFooter .brand {
+  font-size: 0.96rem;
+  min-height: 44px;
+}
+.projectFooter .brand i {
+  width: 25px;
+  height: 25px;
+}
+@media (min-width: 821px) {
+  nav .projectLinks {
+    position: relative;
+    padding-left: 12px;
+    margin-left: -10px;
+  }
+  nav .projectLinks::before {
+    content: "";
+    position: absolute;
+    left: 0;
+    height: 20px;
+    border-left: 1px solid var(--line);
+  }
+}
+@media (min-width: 821px) and (max-width: 980px) {
+  .landing nav {
+    gap: 18px;
+  }
+  nav .projectLinks {
+    margin-left: 0;
+    padding-left: 5px;
+  }
+}
+@media (max-width: 820px) {
+  nav .projectLinks {
+    border-top: 1px solid var(--line);
+    padding-top: 10px;
+  }
+}
 .landing {
   background:
     radial-gradient(ellipse at 78% 21%, #21125370, transparent 32%), #040417;
