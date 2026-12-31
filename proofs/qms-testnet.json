@@ -1,0 +1,14 @@
+{
+  "chainId": 19480,
+  "treasury": "0x3A29b2aC1B90ebFfB09b46dD116bc34086c4B2e3",
+  "owner": "0xDeadFd25b251261CB5268d8Faf33C9F0643C20A9",
+  "agent": "0xD5D44e8f233DBC4134e677699952D277D21f4D5f",
+  "supplier": "0x0b0F8f86771cE9bc4783ab1Fc8bec0a1D9657D74",
+  "deployment": "0xbd202b4a294f62ddf54258d0d574160dd7fbfdfd31e7115894323e3794aa1345",
+  "agentFunding": "0x5d8e2c70f3f3b5eaeb879259796e823a9f59868d588eb8fbf8618c901845bbc5",
+  "configure": "0xd84da17d61973f82315e90f38959e15e243325f5645afb1ad7f7bcbc568d0e8d",
+  "automatic": "0x525618ecfda9136c7d04c04d9b0b01e0179d539e19c8cc32f1e1efbd08e09445",
+  "request": "0x4472cf19621c33dbab28e9456a0a1f6608534bcd83c8a644c917315a4c997156",
+  "approval": "0xa5503ec1495460ded1b7cbafb5d83fce574495b316d71e0a99320239014e5c2c",
+  "requestId": "1"
+}
