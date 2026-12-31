@@ -298,16 +298,94 @@ dialog {
   margin-bottom: 12px;
   font-size: 1.5rem;
 }
-#docs {
-  max-width: 700px;
-  text-align: left;
+.landing .tryTestnet {
+  max-width: 920px;
   border-top: 1px solid var(--line);
+  padding-block: clamp(40px, 5vw, 72px);
 }
-#docs p {
-  margin-bottom: 22px;
+.tryTestnet h2 {
+  margin-bottom: 12px;
+  text-wrap: balance;
 }
-#docs a {
+.tryTestnet p,
+#walkthrough p {
+  text-wrap: balance;
+}
+.tryTestnet .actions {
+  margin-top: 24px;
+  justify-content: center;
+  gap: 14px;
+}
+.tryTestnet .btn,
+.guide .btn {
+  min-height: 46px;
+}
+.tryTestnet p a,
+.guide p a {
+  display: inline;
+  color: var(--violet);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+}
+.tryTestnet p a:hover,
+.guide p a:hover {
+  color: white;
+}
+.guide main {
+  width: min(70ch, 88%);
+  margin: clamp(18px, 4vw, 60px) auto 80px;
+}
+.guide main > a,
+.guide section > a {
   width: fit-content;
+  min-height: 44px;
+}
+.guide main > a:first-child {
+  color: var(--violet);
+}
+.guide main > a:first-child:hover {
+  color: white;
+}
+.guide h1 {
+  margin-block: 14px;
+  line-height: 1.12;
+  font-size: clamp(2rem, 5vw, 3rem);
+  text-wrap: balance;
+}
+.guide p + p {
+  margin-top: 14px;
+}
+.guide strong {
+  color: #f6f5ff;
+  font-weight: 600;
+}
+.guide ol {
+  padding-left: 1.55rem;
+  margin-block: 32px;
+}
+.guide li {
+  padding-left: 0.45rem;
+}
+.guide li + li {
+  margin-top: 26px;
+}
+.guide li::marker {
+  color: var(--violet);
+  font-weight: 600;
+  font-size: 1.17rem;
+}
+.guide h2 {
+  font-size: 1.24rem;
+  margin-bottom: 7px;
+  text-wrap: balance;
+}
+.guide section {
+  margin-top: 40px;
+  border-top: 1px solid var(--line);
+  padding-top: 30px;
+}
+.guide section p {
+  margin-bottom: 16px;
 }
 .mobile {
   display: none;
@@ -730,6 +808,12 @@ form button {
   .landing section {
     padding: 48px 0;
   }
+  .tryTestnet .actions {
+    gap: 10px;
+  }
+  .tryTestnet .btn {
+    width: min(100%, 320px);
+  }
   .featureGrid,
   .split {
     grid-template-columns: 1fr;
@@ -827,7 +911,7 @@ button:disabled {
 #walkthrough video {
   display: block;
   width: min(100%, 920px);
-  aspect-ratio: 3/2;
+  aspect-ratio: 16 / 9;
   margin: 26px auto 0;
   background: #110f26;
   border: 1px solid var(--line);

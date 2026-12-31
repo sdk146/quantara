@@ -2,6 +2,7 @@ import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import "@fontsource-variable/geist";
 import {
+  ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   Wallet,
@@ -26,6 +27,7 @@ import {
 } from "lucide-react";
 import "./style.css";
 const localDemo = import.meta.env.MODE !== "release";
+const exampleTreasury = "#qms/0x3A29b2aC1B90ebFfB09b46dD116bc34086c4B2e3";
 const Testnet = React.lazy(() => import("./Testnet.jsx"));
 
 const features = [
@@ -199,51 +201,129 @@ function Landing() {
         <section id="walkthrough">
           <h2>Follow a payment from request to approval</h2>
           <p>
-            Local simulation with two test wallets · 67 seconds · Silent with
-            on-screen captions
+            See the live QMS treasury, then follow a local simulation with two
+            test wallets.
           </p>
           <video
             controls
             playsInline
             preload="none"
-            aria-label="Local simulation of an agent treasury payment and approval"
+            poster="/quantara-demo-cover.webp"
+            aria-label="Quantara payment walkthrough, 70 seconds, narrated in English"
             src="/quantara-demo.mp4"
-          />
+          >
+            <track
+              kind="captions"
+              src="/quantara-demo.vtt"
+              srcLang="en"
+              label="English"
+            />
+          </video>
         </section>
       )}
-      <section id="docs">
+      <section className="tryTestnet">
         <h2>Try Quantara on QMS Testnet</h2>
         <p>
-          Use two separate test wallets with faucet funds. Connect the owner
-          wallet, switch to QMS Testnet (19480) and deploy a treasury with 5
-          test QMS. Save its address. Set up a second wallet as the agent with a
-          5 QMS budget, 3 QMS daily cap and 1 QMS automatic limit.
-        </p>
-        <p>
-          Switch to the agent in your wallet. Pay the approved recipient 1 QMS,
-          then request 2 more. Return to the owner account to approve. The
-          activity log shows finalized transactions. Agent payments require a
-          signer. No autonomous AI runs here.
-        </p>
-        <p>
-          Wallet addresses, agent names and transactions are public. Use test
-          assets only. These experimental contracts have not been audited.
+          Explore without a wallet or follow the <a href="#docs">setup guide</a>{" "}
+          to create your own treasury.
         </p>
         <div className="actions">
-          <a className="btn primary" href="#qms">
-            Open testnet <ArrowRight />
+          <a className="btn primary" href={exampleTreasury}>
+            View live treasury <ArrowRight />
           </a>
-          <a
-            href="https://faucet.testnet.qms.finance/"
-            target="_blank"
-            rel="noreferrer"
-          >
-            Get test QMS <ArrowUpRight />
+          <a className="btn" href="#qms">
+            Open testnet
           </a>
         </div>
+      </section>
+    </div>
+  );
+}
+function Docs() {
+  return (
+    <div className="guide" id="docs">
+      <header>
+        <Brand />
+        <a className="btn primary" href="#qms">
+          Open testnet <ArrowRight />
+        </a>
+      </header>
+      <main>
+        <a href="#home">
+          <ArrowLeft /> Back to overview
+        </a>
+        <h1>Set up a test treasury</h1>
+        <p>
+          Use two wallets to try a direct payment and one that needs approval.
+          You can also <a href={exampleTreasury}>view the live treasury</a>{" "}
+          without connecting a wallet.
+        </p>
+        <p>
+          Use test assets only. Wallet addresses, agent names and transactions
+          are public. These experimental contracts haven’t been audited.
+        </p>
+        <ol>
+          <li>
+            <h2>Fund two test wallets</h2>
+            <p>
+              Choose separate owner and agent accounts in your browser wallet.
+              Use the{" "}
+              <a
+                href="https://faucet.testnet.qms.finance/"
+                target="_blank"
+                rel="noreferrer"
+              >
+                QMS faucet
+              </a>{" "}
+              to fund both accounts. Leave enough in each to cover transaction
+              fees.
+            </p>
+          </li>
+          <li>
+            <h2>Deploy as the owner</h2>
+            <p>
+              <a href="#qms">Open testnet</a>, connect the owner account and
+              switch to QMS Testnet (chain ID 19480). Select{" "}
+              <strong>Deploy treasury</strong>, deposit 5 test QMS and confirm
+              in your wallet. Once the transaction is finalized, copy the
+              treasury link.
+            </p>
+          </li>
+          <li>
+            <h2>Set the agent’s limits</h2>
+            <p>
+              Select <strong>Create agent</strong>. Enter a name, the agent’s
+              wallet address and one approved recipient. Set a lifetime budget
+              of 5&nbsp;QMS, a daily cap of 3&nbsp;QMS and an automatic limit of
+              1&nbsp;QMS. Review and sign the policy.
+            </p>
+          </li>
+          <li>
+            <h2>Try two payments as the agent</h2>
+            <p>
+              Switch to the agent account. Select{" "}
+              <strong>Request payment</strong> and sign a payment of 1&nbsp;QMS.
+              It goes straight to the recipient. Request another 2&nbsp;QMS.
+              These funds stay in the treasury until the owner approves. You
+              sign each request yourself. No autonomous AI runs here.
+            </p>
+          </li>
+          <li>
+            <h2>Approve and check the result</h2>
+            <p>
+              Switch back to the owner account. Open <strong>Requests</strong>,
+              check the recipient and amount, then approve and sign. Once the
+              payment is finalized, check <strong>Activity</strong>. The agent
+              has spent 3&nbsp;QMS and the treasury holds 2&nbsp;QMS.
+            </p>
+          </li>
+        </ol>
+        <a className="btn primary" href="#qms">
+          Open testnet <ArrowRight />
+        </a>
         {localDemo && (
-          <>
-            <h3>Local demo</h3>
+          <section>
+            <h2>Local demo</h2>
             <p>
               Explore with simulated agents and an isolated treasury. No wallet
               is needed. Restarting the local server resets the demo.
@@ -251,9 +331,9 @@ function Landing() {
             <a className="btn" href="#Overview">
               Try local demo
             </a>
-          </>
+          </section>
         )}
-      </section>
+      </main>
     </div>
   );
 }
@@ -853,11 +933,16 @@ function App() {
   useEffect(() => {
     document.title =
       "Quantara · " +
-      (Object.hasOwn(sections, route) ? route : "Agent treasury");
+      (route === "docs"
+        ? "Setup guide"
+        : Object.hasOwn(sections, route)
+          ? route
+          : "Agent treasury");
     const el = document.getElementById(route);
     if (el) el.scrollIntoView();
     else window.scrollTo(0, 0);
   }, [route]);
+  if (route === "docs") return <Docs />;
   if (route === "qms" || route.startsWith("qms/"))
     return (
       <React.Suspense

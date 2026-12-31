@@ -2,6 +2,8 @@
 
 Quantara delegates a limited native QMS budget to an agent address. A browser wallet signs every transaction. The app never asks for a private key. Use test accounts and faucet funds only. Contracts are experimental and unaudited. An AI model is not included.
 
+[View the treasury on QMS Testnet](https://usequantara.com/#qms/0x3A29b2aC1B90ebFfB09b46dD116bc34086c4B2e3) without a wallet, [watch the 70-second demo](https://usequantara.com/#walkthrough) or [open the setup guide](https://usequantara.com/#docs). The demo starts with the finalized deposit in the public treasury. It switches to two local test wallets to demonstrate payments, the daily cap and owner approval. English captions are available in the player.
+
 ## Run locally
 
 Use Linux, Node 24, npm and Foundry Anvil 1.5 on the path. No environment file or API keys are required.
@@ -35,7 +37,7 @@ The most recently opened treasury address and one transaction record are stored 
 
 Host only the contents of release/ at the root of an HTTPS site after authorization. This build omits the local dashboard, API and Anvil process. Preserve the _headers policy or configure its equivalent on the host. Serve MP4 byte ranges for seeking. No external publishing is performed by these scripts.
 
-The site includes AgentTreasury.json (ABI, creation bytecode, runtime hash), standard-input.json (compiler source and settings), and the labeled local walkthrough. To verify an actual deployment, compare its runtime hash to the artifact and use the standard JSON input with Solidity 0.8.30, optimizer 200, Cancun and contracts/AgentTreasury.sol:AgentTreasury. No constructor arguments. [QMS deployment guide](https://docs.qms.finance/for-developers/deploy-a-smart-contract/).
+The site includes AgentTreasury.json (ABI, creation bytecode, runtime hash), standard-input.json (compiler source and settings), and the narrated walkthrough. To verify an actual deployment, compare its runtime hash to the artifact and use the standard JSON input with Solidity 0.8.30, optimizer 200, Cancun and contracts/AgentTreasury.sol:AgentTreasury. No constructor arguments. [QMS deployment guide](https://docs.qms.finance/for-developers/deploy-a-smart-contract/).
 
 ## Reproduce checks
 
@@ -43,6 +45,6 @@ The site includes AgentTreasury.json (ABI, creation bytecode, runtime hash), sta
 - npm run probe uses only read-only QMS RPC, including a constructor simulation and gas estimate.
 - With npm start running, npm run check:live checks live network reads and missing-wallet recovery in Chrome. npm run check:wallet exercises the UI with an isolated Anvil RPC and mock EIP-1193 wallet. npm run check:ui verifies the local dashboard. Browser scripts use /usr/bin/google-chrome. The first two also accept a base URL ending in / as a positional argument.
 - node flow.mjs changes only the disposable local demo session. Run against a fresh local server.
-- node scripts/record.mjs records the local walkthrough to /tmp/quantara-cohort.mp4. Requires Playwright's video recorder, ffmpeg and DejaVu Sans. The fixture supplies QMS-shaped RPC metadata on Anvil. No public testnet transactions are broadcast by the checks.
+- node scripts/record.mjs records a separate silent local test run to /tmp/quantara-cohort.mp4. Requires Playwright's video recorder, ffmpeg and DejaVu Sans. The fixture supplies QMS-shaped RPC metadata on Anvil. No public testnet transactions are broadcast by the checks.
 
 Run `npm run preview` after `npm run release` for a loopback-only preview on http://127.0.0.1:4180/. Its Watch demo link plays the local simulation. The preview is separate from the development site on port 4178.
