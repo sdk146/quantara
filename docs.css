@@ -1,0 +1,350 @@
+.guide .docLayout {
+  width: min(1200px, 88%);
+  margin: clamp(24px, 3vw, 48px) auto 72px;
+  display: grid;
+  grid-template-columns: clamp(205px, 19vw, 246px) minmax(0, 740px);
+  gap: clamp(36px, 5.6vw, 88px);
+}
+.docNav {
+  display: block;
+  position: sticky;
+  top: 24px;
+  align-self: start;
+  max-height: calc(100dvh - 48px);
+  overflow: auto;
+  padding: 6px;
+  margin: -6px;
+  color: #c2c0dc;
+}
+.docNav > div {
+  display: grid;
+  gap: 3px;
+  padding-top: 16px;
+  border-top: 1px solid var(--line);
+}
+.docNav a {
+  min-height: 42px;
+  padding: 7px 12px;
+  border-radius: 7px;
+}
+.docNav .docHome {
+  margin-bottom: 14px;
+  color: #efedff;
+}
+.docNav a:hover {
+  background: #110f2b;
+  color: white;
+}
+.docNav a[aria-current] {
+  background: #26194c;
+  color: #dfc9ff;
+  font-weight: 600;
+}
+.guide main {
+  min-width: 0;
+  color: #c9c7e1;
+  line-height: 1.67;
+  overflow-wrap: anywhere;
+}
+.guide section + section {
+  margin-top: clamp(40px, 5vw, 68px);
+  padding-top: clamp(32px, 4vw, 56px);
+  border-top: 1px solid var(--line);
+}
+.guide main :is(h1, h2, h3, strong, dt) {
+  color: #f7f6ff;
+  font-weight: 600;
+}
+.guide main :is(h1, h2, h3) {
+  text-wrap: balance;
+  line-height: 1.23;
+  scroll-margin-top: 32px;
+}
+.guide h1 {
+  font-size: clamp(2rem, 3.3vw, 3rem);
+  letter-spacing: -0.045em;
+  margin-bottom: 18px;
+}
+.guide h2 {
+  font-size: clamp(1.6rem, 2.4vw, 2.05rem);
+  margin-bottom: 18px;
+}
+.guide main :is(h3, .docSub) {
+  font-size: 1.24rem;
+  letter-spacing: -0.023em;
+  margin: 32px 0 10px;
+}
+.guide p {
+  line-height: inherit;
+  color: inherit;
+}
+.guide p + p {
+  margin-top: 14px;
+}
+.guide .docLead {
+  font-size: clamp(1.08rem, 1.4vw, 1.23rem);
+  color: #dfddf7;
+  line-height: 1.55;
+}
+.guide main a {
+  display: inline;
+  color: var(--violet);
+  text-decoration: underline;
+  text-underline-offset: 0.2em;
+  text-decoration-color: #8164b9;
+}
+.guide main a:hover {
+  color: white;
+  text-decoration-color: currentColor;
+}
+.guide main a.tocReturn {
+  display: none;
+}
+.guide dl {
+  margin: 16px 0;
+}
+.guide dt:not(:first-child) {
+  margin-top: 22px;
+}
+.guide dd {
+  margin: 4px 0 0;
+}
+.guide dd + dd {
+  margin-top: 9px;
+}
+.guide .docNetwork {
+  display: grid;
+  grid-template-columns: max-content minmax(0, 1fr);
+  gap: 10px 26px;
+  margin-bottom: 22px;
+}
+.guide .docNetwork :is(dt, dd) {
+  margin: 0;
+}
+.guide ol {
+  padding-left: 1.6rem;
+  margin: 0 0 20px;
+}
+.guide li {
+  padding-left: 6px;
+}
+.guide li::marker {
+  font-weight: 600;
+  color: var(--violet);
+  font-size: 1.14rem;
+}
+.guide li h3 {
+  margin-top: 24px;
+}
+.guide code {
+  font-family:
+    ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+  font-size: 0.91em;
+  color: #d2bdff;
+}
+.guide dt code {
+  font-weight: 500;
+  color: #d1d9ff;
+}
+.guide a code {
+  color: inherit;
+}
+.docSample {
+  margin: 18px 0;
+  background: #0e0c25;
+  border: 1px solid var(--line);
+  border-radius: 10px;
+}
+.docSample > div {
+  display: flex;
+  align-items: center;
+  padding: 3px 6px 3px 18px;
+  gap: 10px;
+  border-bottom: 1px solid var(--line);
+  font-size: 0.84rem;
+  color: var(--muted);
+}
+.docSample [role="status"] {
+  margin-left: auto;
+  text-align: right;
+}
+.docSample button {
+  background: none;
+  border: 0;
+  padding: 0;
+  width: 40px;
+  flex-shrink: 0;
+  min-height: 40px;
+}
+.docSample button:hover {
+  background: #2a2450;
+}
+.docSample pre {
+  margin: 0;
+  padding: 17px 18px;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  font-size: 1rem;
+}
+.docSample pre code {
+  color: #e6e5ff;
+}
+.guide table {
+  overflow-wrap: normal;
+  border-collapse: collapse;
+  width: 100%;
+  margin: 22px 0;
+  font-size: 0.94rem;
+  line-height: 1.54;
+  text-align: left;
+}
+.guide caption {
+  color: var(--muted);
+  text-align: left;
+  padding-bottom: 10px;
+}
+.guide :is(th, td) {
+  padding: 13px 15px 13px 0;
+  vertical-align: top;
+  border-bottom: 1px solid var(--line);
+}
+.guide :is(th, td):last-child {
+  padding-right: 0;
+}
+.guide th {
+  font-weight: 560;
+  color: #f7f6ff;
+}
+.guide tbody td:first-child,
+.guide th {
+  white-space: nowrap;
+}
+.guide tbody td:first-child {
+  color: #e6e5ff;
+}
+@media (max-width: 850px) {
+  .guide .docLayout {
+    display: block;
+    max-width: 740px;
+    margin-top: 8px;
+  }
+  .docNav {
+    position: static;
+    max-height: none;
+    overflow: visible;
+    padding: 0;
+    margin: 0 0 32px;
+  }
+  .docNav .docHome {
+    margin: 0 0 8px;
+    padding-left: 0;
+  }
+  .docNav > div {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 2px 8px;
+    padding: 12px 0;
+    border-bottom: 1px solid var(--line);
+  }
+  .docNav a {
+    padding: 7px 9px;
+  }
+  .guide main a.tocReturn {
+    display: inline-flex;
+    align-items: center;
+    font-size: 0.91rem;
+    margin-top: 14px;
+    min-height: 44px;
+    text-decoration: none;
+  }
+  .guide section + section {
+    margin-top: 22px;
+  }
+}
+@media (max-width: 680px) {
+  .guide .docLayout {
+    width: 90%;
+  }
+  .docNav {
+    font-size: 0.88rem;
+  }
+  .guide .docNetwork {
+    display: block;
+  }
+  .guide .docNetwork dt {
+    margin-top: 12px;
+  }
+  .guide table {
+    font-size: 0.87rem;
+  }
+  .guide :is(th, td) {
+    padding: 10px 8px 10px 0;
+  }
+  .docSample pre {
+    font-size: 0.92rem;
+    padding: 14px;
+  }
+  .guide .btn {
+    min-height: 42px;
+  }
+}
+@media (max-width: 520px) {
+  .guide table,
+  .guide caption,
+  .guide tbody {
+    display: block;
+  }
+  .guide thead {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+  }
+  .guide tbody tr {
+    display: grid;
+    grid-template-columns: max-content minmax(0, 1fr);
+    align-items: baseline;
+    gap: 6px 20px;
+    padding: 14px 0;
+    border-top: 1px solid var(--line);
+  }
+  .guide tbody tr:last-child {
+    border-bottom: 1px solid var(--line);
+  }
+  .guide tbody :is(td, th) {
+    padding: 0;
+    border: none;
+    font-size: 0.95rem;
+  }
+  .guide tbody td:first-child {
+    font-size: 0.88rem;
+    color: var(--muted);
+  }
+  .guide tbody td:first-child::before {
+    content: "Block ";
+  }
+  .guide tbody td:last-child {
+    grid-column: 1/-1;
+  }
+}
+@media (max-width: 380px) {
+  .docNav a {
+    padding: 7px 5px;
+  }
+  .docNav {
+    font-size: 0.83rem;
+  }
+  .guide .btn {
+    padding: 0 8px;
+  }
+  .guide .brand {
+    font-size: 0.92rem;
+  }
+  .guide table {
+    font-size: 0.83rem;
+  }
+  .guide h1 {
+    font-size: 1.85rem;
+  }
+}

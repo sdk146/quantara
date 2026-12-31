@@ -385,72 +385,14 @@ dialog {
 .guide .btn {
   min-height: 46px;
 }
-.tryTestnet p a,
-.guide p a {
+.tryTestnet p a {
   display: inline;
   color: var(--violet);
   text-decoration: underline;
   text-underline-offset: 0.2em;
 }
-.tryTestnet p a:hover,
-.guide p a:hover {
+.tryTestnet p a:hover {
   color: white;
-}
-.guide main {
-  width: min(70ch, 88%);
-  margin: clamp(18px, 4vw, 60px) auto 80px;
-}
-.guide main > a,
-.guide section > a {
-  width: fit-content;
-  min-height: 44px;
-}
-.guide main > a:first-child {
-  color: var(--violet);
-}
-.guide main > a:first-child:hover {
-  color: white;
-}
-.guide h1 {
-  margin-block: 14px;
-  line-height: 1.12;
-  font-size: clamp(2rem, 5vw, 3rem);
-  text-wrap: balance;
-}
-.guide p + p {
-  margin-top: 14px;
-}
-.guide strong {
-  color: #f6f5ff;
-  font-weight: 600;
-}
-.guide ol {
-  padding-left: 1.55rem;
-  margin-block: 32px;
-}
-.guide li {
-  padding-left: 0.45rem;
-}
-.guide li + li {
-  margin-top: 26px;
-}
-.guide li::marker {
-  color: var(--violet);
-  font-weight: 600;
-  font-size: 1.17rem;
-}
-.guide h2 {
-  font-size: 1.24rem;
-  margin-bottom: 7px;
-  text-wrap: balance;
-}
-.guide section {
-  margin-top: 40px;
-  border-top: 1px solid var(--line);
-  padding-top: 30px;
-}
-.guide section p {
-  margin-bottom: 16px;
 }
 .mobile {
   display: none;

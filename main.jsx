@@ -2,7 +2,6 @@ import React, { useState, useEffect, useRef } from "react";
 import { createRoot } from "react-dom/client";
 import "@fontsource-variable/geist";
 import {
-  ArrowLeft,
   ArrowRight,
   ArrowUpRight,
   Wallet,
@@ -29,6 +28,7 @@ import "./style.css";
 const homepageTitle = document.title;
 const localDemo = import.meta.env.MODE !== "release";
 const exampleTreasury = "#qms/0x3A29b2aC1B90ebFfB09b46dD116bc34086c4B2e3";
+const Docs = React.lazy(() => import("./Docs.jsx"));
 const Testnet = React.lazy(() => import("./Testnet.jsx"));
 
 const features = [
@@ -275,7 +275,7 @@ function Landing() {
           >
             agent’s payment receipts
           </a>{" "}
-          or <a href="#docs">set up your own treasury</a>.
+          or <a href="#docs/setup">set up your own treasury</a>.
         </p>
         <div className="actions">
           <a className="btn primary" href={exampleTreasury}>
@@ -286,129 +286,6 @@ function Landing() {
           </a>
         </div>
       </section>
-      <ProjectFooter />
-    </div>
-  );
-}
-function Docs() {
-  return (
-    <div className="guide" id="docs">
-      <header>
-        <Brand />
-        <a className="btn primary" href="#qms">
-          Open testnet <ArrowRight />
-        </a>
-      </header>
-      <main>
-        <a href="#home">
-          <ArrowLeft /> Back to overview
-        </a>
-        <h1>Set up a test treasury</h1>
-        <p>
-          Use two wallets to try a direct payment and one that needs approval.
-          You can also <a href={exampleTreasury}>view the live treasury</a>{" "}
-          without connecting a wallet.
-        </p>
-        <p>
-          Use test assets only. Wallet addresses, agent names and transactions
-          are public. These experimental contracts haven’t been audited.
-        </p>
-        <ol>
-          <li>
-            <h2>Fund two test wallets</h2>
-            <p>
-              Choose separate owner and agent accounts in your browser wallet.
-              Use the{" "}
-              <a
-                href="https://faucet.testnet.qms.finance/"
-                target="_blank"
-                rel="noreferrer"
-              >
-                QMS faucet
-              </a>{" "}
-              to fund both accounts. Leave enough in each to cover transaction
-              fees.
-            </p>
-          </li>
-          <li>
-            <h2>Deploy as the owner</h2>
-            <p>
-              <a href="#qms">Open testnet</a>, connect the owner account and
-              switch to QMS Testnet (chain ID 19480). Select{" "}
-              <strong>Deploy treasury</strong>, deposit 5 test QMS and confirm
-              in your wallet. Once the transaction is finalized, copy the
-              treasury link.
-            </p>
-          </li>
-          <li>
-            <h2>Set the agent’s limits</h2>
-            <p>
-              Select <strong>Create agent</strong>. Enter a name, the agent’s
-              wallet address and one approved recipient. Set a lifetime budget
-              of 5&nbsp;QMS, a daily cap of 3&nbsp;QMS and an automatic limit of
-              1&nbsp;QMS. Review and sign the policy.
-            </p>
-          </li>
-          <li>
-            <h2>Try two payments as the agent</h2>
-            <p>
-              Switch to the agent account. Select{" "}
-              <strong>Request payment</strong> and sign a payment of 1&nbsp;QMS.
-              It goes straight to the recipient. Request another 2&nbsp;QMS.
-              These funds stay in the treasury until the owner approves. In the
-              browser, you sign each request yourself.
-            </p>
-          </li>
-          <li>
-            <h2>Approve and check the result</h2>
-            <p>
-              Switch back to the owner account. Open <strong>Requests</strong>,
-              check the recipient and amount, then approve and sign. Once the
-              payment is finalized, check <strong>Activity</strong>. The agent
-              has spent 3&nbsp;QMS and the treasury holds 2&nbsp;QMS.
-            </p>
-          </li>
-        </ol>
-        <a className="btn primary" href="#qms">
-          Open testnet <ArrowRight />
-        </a>
-        <section>
-          <h2>Connect your own agent</h2>
-          <p>
-            Use the{" "}
-            <a
-              href="https://github.com/sdk146/quantara/tree/main/sdk"
-              target="_blank"
-              rel="noreferrer"
-            >
-              TypeScript SDK
-            </a>{" "}
-            with a dedicated agent signer. Keep the owner key separate. The
-            reference agent pays 1&nbsp;QMS and requests 2&nbsp;QMS, then stops
-            for owner review. You can{" "}
-            <a
-              href="https://github.com/sdk146/quantara/tree/main/proofs"
-              target="_blank"
-              rel="noreferrer"
-            >
-              verify the testnet payments
-            </a>{" "}
-            without a wallet.
-          </p>
-        </section>
-        {localDemo && (
-          <section>
-            <h2>Local demo</h2>
-            <p>
-              Explore with simulated agents and an isolated treasury. No wallet
-              is needed. Restarting the local server resets the demo.
-            </p>
-            <a className="btn" href="#Overview">
-              Try local demo
-            </a>
-          </section>
-        )}
-      </main>
       <ProjectFooter />
     </div>
   );
@@ -1006,18 +883,30 @@ function App() {
     window.addEventListener("hashchange", update);
     return () => window.removeEventListener("hashchange", update);
   }, []);
+  const inDocs = route === "docs" || route.startsWith("docs/");
   useEffect(() => {
+    if (inDocs) return;
     document.title =
-      route === "docs"
-        ? "Quantara · Setup guide"
-        : localDemo && Object.hasOwn(sections, route)
-          ? "Quantara · " + route
-          : homepageTitle;
+      localDemo && Object.hasOwn(sections, route)
+        ? "Quantara · " + route
+        : homepageTitle;
     const el = document.getElementById(route);
     if (el) el.scrollIntoView();
     else window.scrollTo(0, 0);
-  }, [route]);
-  if (route === "docs") return <Docs />;
+  }, [route, inDocs]);
+  if (inDocs)
+    return (
+      <React.Suspense
+        fallback={<div className="loading">Opening documentation…</div>}
+      >
+        <Docs
+          route={route}
+          Brand={Brand}
+          ProjectFooter={ProjectFooter}
+          localDemo={localDemo}
+        />
+      </React.Suspense>
+    );
   if (route === "qms" || route.startsWith("qms/"))
     return (
       <React.Suspense

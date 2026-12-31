@@ -2,7 +2,9 @@
 
 Quantara gives an agent a limited native QMS budget without sharing the treasury owner’s key. The owner sets one supplier, a lifetime budget, a UTC daily cap and an automatic payment limit. The contract rechecks the limits on settlement. Use test accounts and faucet funds only. Contracts are experimental and unaudited.
 
-[View the live treasury](https://usequantara.com/#qms/0x3A29b2aC1B90ebFfB09b46dD116bc34086c4B2e3) · [Watch the 57-second walkthrough](https://usequantara.com/#walkthrough) · [Set up a treasury](https://usequantara.com/#docs)
+[View the live treasury](https://usequantara.com/#qms/0x3A29b2aC1B90ebFfB09b46dD116bc34086c4B2e3) · [Watch the 57-second walkthrough](https://usequantara.com/#walkthrough) · [Set up a treasury](https://usequantara.com/#docs/setup)
+
+[Quantara documentation](https://usequantara.com/#docs) covers the [contract architecture](https://usequantara.com/#docs/architecture), [payment lifecycle](https://usequantara.com/#docs/payments), [functions](https://usequantara.com/#docs/functions), [events](https://usequantara.com/#docs/events), [security limits](https://usequantara.com/#docs/security), [SDK integration](https://usequantara.com/#docs/sdk) and [transaction proofs](https://usequantara.com/#docs/proofs).
 
 ## Verify the testnet run
 
