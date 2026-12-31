@@ -1,0 +1,33 @@
+{
+  "name": "quantara",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "build": "npm run compile && vite build",
+    "start": "node server.mjs",
+    "test": "node --test --test-force-exit test/*.test.mjs",
+    "compile": "node scripts/compile.mjs",
+    "release": "npm run compile && vite build --mode release --outDir release && node scripts/package-release.mjs",
+    "pretest": "npm run compile",
+    "check:live": "node scripts/live-check.mjs",
+    "check:wallet": "node scripts/wallet-flow.mjs",
+    "check:ui": "node check.mjs",
+    "probe": "npm run compile && node scripts/probe.mjs",
+    "preview": "vite preview --outDir release --host 127.0.0.1 --port 4180 --strictPort"
+  },
+  "dependencies": {
+    "@fontsource-variable/geist": "^6.0.2",
+    "lucide-react": "^1.98.0",
+    "playwright": "^1.66.1",
+    "prettier": "^3.10.3",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "solc": "0.8.30",
+    "viem": "^2.58.18",
+    "vite": "^8.4.6"
+  },
+  "overrides": {
+    "tmp": "0.2.7",
+    "ws": "8.23.4"
+  }
+}

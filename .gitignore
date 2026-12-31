@@ -1,0 +1,8 @@
+node_modules/
+dist/
+.env*
+*.log
+
+artifact.json
+public/*.json
+release/

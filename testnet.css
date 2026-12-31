@@ -1,0 +1,484 @@
+.qms {
+  min-height: 100vh;
+  background:
+    radial-gradient(ellipse at 30% 20%, #21134866, transparent 55%), #060618;
+}
+.qms header,
+.qms main {
+  width: min(1280px, 91%);
+  margin: auto;
+}
+.qms header {
+  border-bottom: 1px solid var(--line);
+  height: 78px;
+}
+.qms header .actions {
+  gap: 28px;
+}
+.qms main {
+  padding: 24px 0 50px;
+}
+.qms h1 {
+  font-size: 2.15rem;
+}
+.qms h2 {
+  font-size: 1.24rem;
+}
+.qms :is(button, .btn) {
+  min-height: 44px;
+}
+.qms p {
+  font-size: 0.96rem;
+  max-width: 62ch;
+}
+.qms small {
+  line-height: 1.5;
+}
+.qms :is(a, small, button, code, span, strong, p, div) {
+  overflow-wrap: anywhere;
+  min-width: 0;
+}
+.qms :is(.row, .actions) {
+  flex-wrap: wrap;
+}
+.qms main a {
+  color: #cfadff;
+  gap: 5px;
+  font-size: 0.9rem;
+  width: fit-content;
+}
+.qms a:hover {
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+.qms a svg {
+  width: 16px;
+}
+.qms code {
+  font-size: 0.87rem;
+  line-height: 1.55;
+}
+.qms button.quiet,
+.qms .smallBtn {
+  font-size: 0.82rem;
+  background: none;
+  padding: 5px 8px;
+  gap: 6px;
+}
+.qms button.quiet {
+  border: 0;
+  color: var(--muted);
+}
+.qms button.quiet:hover,
+.qms .smallBtn:hover,
+.qstatus button:hover {
+  background: #272343;
+}
+.qtitle {
+  margin: 22px 0;
+}
+.qstatus,
+.qstatus > div,
+.identity,
+.info h2,
+.sources {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+}
+.qstatus {
+  gap: 24px;
+  font-size: 0.87rem;
+  color: var(--muted);
+  flex-wrap: wrap;
+}
+.qstatus svg {
+  color: var(--violet);
+}
+.qstatus strong {
+  color: #f6f5ff;
+  font-weight: 560;
+}
+.qstatus button {
+  margin-left: auto;
+  padding: 0 12px;
+  background: none;
+  border-color: var(--line);
+}
+.live {
+  width: 8px;
+  height: 8px;
+  border-radius: 50%;
+  background: #50e4ce;
+}
+.qgrid {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) 322px;
+  gap: 20px;
+}
+.qprimary,
+.qside,
+.setup {
+  display: flex;
+  flex-direction: column;
+  gap: 18px;
+}
+.qms article {
+  padding: 26px;
+}
+.qms article h2 + a,
+.qms .vault > small,
+.qms form small,
+.qms article h2 + small {
+  margin-top: 10px;
+}
+.qms .launch {
+  display: flex;
+  align-items: center;
+  position: relative;
+  min-height: 265px;
+  background:
+    radial-gradient(ellipse at 83% 60%, #2c1662, transparent 60%),
+    linear-gradient(113deg, #171435, #0e0c2a);
+  overflow: hidden;
+  padding: 34px;
+}
+.launchText {
+  position: relative;
+  z-index: 1;
+  width: 62%;
+}
+.launch h2 {
+  font-size: 1.65rem;
+}
+.launch p {
+  margin: 12px 0 22px;
+}
+.launch img {
+  position: absolute;
+  width: 39%;
+  right: 0;
+  mix-blend-mode: screen;
+  mask-image: radial-gradient(#000 44%, transparent 70%);
+}
+.setup form {
+  display: flex;
+  gap: 12px;
+  align-items: end;
+  flex-wrap: wrap;
+}
+.setup label {
+  flex: 1 1 240px;
+  font-size: 0.9rem;
+}
+.setup input {
+  height: 44px;
+}
+.setup form button {
+  margin: 0;
+  width: auto;
+}
+.setup .last {
+  margin-top: 20px;
+}
+.qms .access .primary {
+  width: 100%;
+}
+.qms .access > a:last-child {
+  margin-top: 18px;
+}
+.qms .access .row {
+  margin-bottom: 9px;
+}
+.qms .info h2 svg {
+  color: #a29dff;
+}
+.qms .sources {
+  padding: 0 6px;
+  gap: 20px;
+}
+.qms .sources a,
+.qms .disclaimer {
+  font-size: 0.82rem;
+  color: var(--muted);
+}
+.qms .disclaimer {
+  margin-top: 24px;
+}
+.qms dialog {
+  width: min(515px, 95%);
+  max-height: 91dvh;
+}
+.qms dialog form .actions {
+  margin-top: 18px;
+  justify-content: end;
+}
+.qms dialog .actions button {
+  margin: 0;
+  width: auto;
+}
+.qms dialog h2 {
+  flex: 1;
+}
+.qms .provider {
+  margin-top: 14px;
+  width: 100%;
+}
+.qms .review {
+  margin-top: 20px;
+}
+.qms .review small {
+  margin-top: 12px;
+}
+.pair,
+.totals {
+  display: grid;
+  gap: 16px;
+  grid-template-columns: 1fr 1fr;
+}
+.pair label {
+  min-width: 0;
+  margin: 4px 0;
+}
+.totals {
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  margin: 22px 0;
+  padding: 20px 0;
+  border-block: 1px solid var(--line);
+}
+.totals strong {
+  display: block;
+  margin-top: 6px;
+  font-size: 1.36rem;
+  font-weight: 560;
+}
+.qms .receipt {
+  display: grid;
+  gap: 10px;
+  border-color: #594887;
+}
+.qms .receipt strong {
+  color: #ddcaff;
+}
+.qms .filters button {
+  min-height: 42px;
+}
+.agentLine,
+.proposal,
+.history {
+  display: grid;
+  align-items: center;
+  grid-template-columns: 1.15fr 1fr 1fr 1fr;
+  gap: 18px;
+  margin-top: 18px;
+  border-top: 1px solid var(--line);
+  padding-top: 18px;
+  font-size: 0.93rem;
+}
+.agentLine > .actions,
+.proposal > .actions {
+  grid-column: 1/-1;
+  justify-content: flex-end;
+}
+.qms .pager {
+  justify-content: flex-end;
+  margin-top: 20px;
+}
+@media (max-width: 1100px) {
+  .qgrid {
+    grid-template-columns: minmax(0, 1fr) 275px;
+  }
+  .qms article,
+  .qms .launch {
+    padding: 21px;
+  }
+  .agentLine,
+  .proposal,
+  .history {
+    grid-template-columns: 1fr 1fr;
+  }
+  .qstatus {
+    gap: 14px;
+  }
+}
+@media (max-width: 875px) {
+  .qgrid {
+    grid-template-columns: 100%;
+  }
+  .qside {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+  }
+  .qms .access {
+    grid-row: span 2;
+  }
+  .qstatus > small {
+    display: none;
+  }
+  .qms .access p {
+    margin: 9px 0;
+  }
+}
+@media (max-width: 660px) {
+  .qms header {
+    height: 65px;
+  }
+  .qms header .actions {
+    gap: 13px;
+    font-size: 0.82rem;
+  }
+  .qms header .actions svg {
+    display: none;
+  }
+  .qms main {
+    padding-top: 12px;
+  }
+  .qstatus {
+    display: grid;
+    grid-template-columns: 1fr 1fr auto;
+    gap: 6px 10px;
+    font-size: 0.82rem;
+  }
+  .qstatus > div:first-child {
+    grid-column: 1/3;
+    grid-row: 1;
+  }
+  .qstatus button {
+    grid-column: 3;
+    grid-row: 1/3;
+  }
+  .qstatus > div {
+    gap: 5px;
+  }
+  .qms h1 {
+    font-size: 1.65rem;
+  }
+  .qtitle {
+    margin: 18px 0;
+  }
+  .qms article,
+  .qms .launch {
+    padding: 18px;
+  }
+  .qms .launch {
+    min-height: 0;
+  }
+  .launchText {
+    width: 100%;
+  }
+  .launch h2 {
+    font-size: 1.35rem;
+  }
+  .launch img {
+    width: 120px;
+    bottom: -6px;
+    right: -2px;
+  }
+  .launch button {
+    max-width: 70%;
+    padding: 0 10px;
+  }
+  .qms .qside {
+    display: flex;
+  }
+  .qms .setup form button {
+    width: 100%;
+  }
+  .qms .filters {
+    gap: 4px;
+    display: grid;
+    grid-template-columns: 1fr 1fr 1fr;
+  }
+  .qms .filters button {
+    padding: 0 5px;
+    gap: 4px;
+  }
+  .qms .filters button svg {
+    display: none;
+  }
+  .totals {
+    grid-template-columns: 1fr 1fr;
+  }
+  .totals > div:first-child {
+    grid-column: 1/-1;
+  }
+  .totals strong {
+    font-size: 1.06rem;
+  }
+  .qms input,
+  .qms select {
+    font-size: 1rem;
+  }
+  .agentLine,
+  .proposal,
+  .history {
+    gap: 14px 9px;
+    font-size: 0.88rem;
+  }
+  .identity,
+  .agentLine > div:nth-child(4) {
+    grid-column: 1/-1;
+  }
+  .qms .qgrid {
+    display: flex;
+    flex-direction: column;
+  }
+  .qms .qside:has(.error),
+  .qms .qside:has(.access .quiet) {
+    order: -1;
+  }
+  .qms .qside:has(.access .quiet) .info,
+  .qms .qside:has(.access .quiet) .sources {
+    display: none;
+  }
+  .qms .qside:has(.quiet) .access {
+    padding-block: 8px;
+  }
+  .qms .qside:has(.quiet) .access .row {
+    margin-bottom: 0;
+  }
+  .qms .qside:has(.quiet) .access p {
+    font-size: 0.88rem;
+  }
+  .qms .qside:has(.quiet) .access > a:last-child {
+    margin: 9px 0 6px;
+  }
+}
+@media (max-width: 375px) {
+  .qms header .demoLink {
+    display: none;
+  }
+  .history,
+  .proposal,
+  .pair {
+    grid-template-columns: 1fr;
+  }
+  .qms .actions {
+    gap: 7px;
+  }
+  .launch img {
+    width: 88px;
+  }
+}
+@media (min-width: 1101px) {
+  .launch img {
+    width: min(37%, 290px);
+    right: 3%;
+  }
+}
+@media (max-width: 820px) {
+  .app .top {
+    gap: 6px;
+  }
+  .app .top .network {
+    font-size: 0.76rem;
+    padding: 6px 8px;
+  }
+  .app .top .btn {
+    padding: 0 7px;
+    font-size: 0.78rem;
+  }
+}
+#docs h3 {
+  margin: 30px 0 10px;
+}
