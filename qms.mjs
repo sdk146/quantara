@@ -188,11 +188,19 @@ export async function recent(client, vault, until) {
   const toBlock = until ?? vault.blockNumber;
   const fromBlock =
     toBlock - 499n > vault.deployedBlock ? toBlock - 499n : vault.deployedBlock;
-  const logs = await client.getLogs({
-    address: vault.address,
-    fromBlock,
-    toBlock,
-  });
+  // The public QMS RPC accepts at most 100 blocks per eth_getLogs call.
+  // Keep a 500-block page and only show it once every range has loaded.
+  const ranges = [];
+  for (let start = fromBlock; start <= toBlock; start += 100n) {
+    ranges.push(
+      client.getLogs({
+        address: vault.address,
+        fromBlock: start,
+        toBlock: start + 99n < toBlock ? start + 99n : toBlock,
+      }),
+    );
+  }
+  const logs = (await Promise.all(ranges)).flat();
   return { fromBlock, toBlock, logs: parseEventLogs({ abi, logs }).reverse() };
 }
 
