@@ -1,9 +1,18 @@
 import { test } from "node:test";
 import assert from "node:assert/strict";
-import { keccak256, maxUint256, formatEther, zeroAddress } from "viem";
+import {
+  encodeAbiParameters,
+  encodeEventTopics,
+  keccak256,
+  maxUint256,
+  formatEther,
+  zeroAddress,
+} from "viem";
+import artifact from "../artifact.json" with { type: "json" };
 import {
   network,
   receiptState,
+  recent,
   addressOf,
   units,
   Issue,
@@ -197,4 +206,63 @@ test("native amounts are exact to one wei with explicit zero and uint256 bounds"
     null,
   ])
     assert.throws(() => units(bad), Issue);
+});
+
+test("activity covers the whole page in inclusive QMS ranges without duplicating the boundary", async () => {
+  const calls = [];
+  const treasury = { address: vault, deployedBlock: 100n, blockNumber: 700n };
+  const client = {
+    async getLogs({ address, fromBlock, toBlock }) {
+      assert.equal(address, vault);
+      assert(toBlock - fromBlock < 100n);
+      calls.push([fromBlock, toBlock]);
+      return [100n, 199n, 200n, 201n, 300n, 301n, 700n]
+        .filter((block) => block >= fromBlock && block <= toBlock)
+        .map((blockNumber) => ({
+          address,
+          blockNumber,
+          topics: encodeEventTopics({
+            abi: artifact.abi,
+            eventName: "Deposited",
+            args: { sender: signer },
+          }),
+          data: encodeAbiParameters([{ type: "uint256" }], [blockNumber]),
+        }));
+    },
+  };
+  const latest = await recent(client, treasury);
+  assert.equal(latest.fromBlock, 201n);
+  assert.equal(latest.toBlock, 700n);
+  assert.deepEqual(
+    latest.logs.map((log) => log.args.amount),
+    [700n, 301n, 300n, 201n],
+  );
+  const older = await recent(client, treasury, latest.fromBlock - 1n);
+  assert.equal(older.fromBlock, 100n);
+  assert.deepEqual(
+    older.logs.map((log) => log.blockNumber),
+    [200n, 199n, 100n],
+  );
+  assert.deepEqual(calls, [
+    [201n, 300n],
+    [301n, 400n],
+    [401n, 500n],
+    [501n, 600n],
+    [601n, 700n],
+    [100n, 199n],
+    [200n, 200n],
+  ]);
+});
+
+test("activity fails the whole page if one range cannot be read", async () => {
+  const client = {
+    async getLogs({ fromBlock }) {
+      if (fromBlock === 101n) throw Error("RPC unavailable");
+      return [];
+    },
+  };
+  await assert.rejects(
+    recent(client, { address: vault, deployedBlock: 1n, blockNumber: 201n }),
+    /RPC unavailable/,
+  );
 });
