@@ -26,6 +26,7 @@ import {
   Menu,
 } from "lucide-react";
 import "./style.css";
+const homepageTitle = document.title;
 const localDemo = import.meta.env.MODE !== "release";
 const exampleTreasury = "#qms/0x3A29b2aC1B90ebFfB09b46dD116bc34086c4B2e3";
 const Testnet = React.lazy(() => import("./Testnet.jsx"));
@@ -201,15 +202,15 @@ function Landing() {
         <section id="walkthrough">
           <h2>Follow a payment from request to approval</h2>
           <p>
-            See the live QMS treasury, then follow a local simulation with two
-            test wallets.
+            Watch an agent pay 1&nbsp;QMS on testnet, then see why the next
+            2&nbsp;QMS needed the owner’s signature.
           </p>
           <video
             controls
             playsInline
             preload="none"
             poster="/quantara-demo-cover.webp"
-            aria-label="Quantara payment walkthrough, 70 seconds, narrated in English"
+            aria-label="Quantara payment walkthrough, 57 seconds, narrated in English"
             src="/quantara-demo.mp4"
           >
             <track
@@ -224,8 +225,15 @@ function Landing() {
       <section className="tryTestnet">
         <h2>Try Quantara on QMS Testnet</h2>
         <p>
-          Explore without a wallet or follow the <a href="#docs">setup guide</a>{" "}
-          to create your own treasury.
+          Check the{" "}
+          <a
+            href="https://github.com/sdk146/quantara/tree/main/proofs"
+            target="_blank"
+            rel="noreferrer"
+          >
+            agent’s payment receipts
+          </a>{" "}
+          or <a href="#docs">set up your own treasury</a>.
         </p>
         <div className="actions">
           <a className="btn primary" href={exampleTreasury}>
@@ -304,8 +312,8 @@ function Docs() {
               Switch to the agent account. Select{" "}
               <strong>Request payment</strong> and sign a payment of 1&nbsp;QMS.
               It goes straight to the recipient. Request another 2&nbsp;QMS.
-              These funds stay in the treasury until the owner approves. You
-              sign each request yourself. No autonomous AI runs here.
+              These funds stay in the treasury until the owner approves. In the
+              browser, you sign each request yourself.
             </p>
           </li>
           <li>
@@ -321,6 +329,30 @@ function Docs() {
         <a className="btn primary" href="#qms">
           Open testnet <ArrowRight />
         </a>
+        <section>
+          <h2>Connect your own agent</h2>
+          <p>
+            Use the{" "}
+            <a
+              href="https://github.com/sdk146/quantara/tree/main/sdk"
+              target="_blank"
+              rel="noreferrer"
+            >
+              TypeScript SDK
+            </a>{" "}
+            with a dedicated agent signer. Keep the owner key separate. The
+            reference agent pays 1&nbsp;QMS and requests 2&nbsp;QMS, then stops
+            for owner review. You can{" "}
+            <a
+              href="https://github.com/sdk146/quantara/tree/main/proofs"
+              target="_blank"
+              rel="noreferrer"
+            >
+              verify the testnet payments
+            </a>{" "}
+            without a wallet.
+          </p>
+        </section>
         {localDemo && (
           <section>
             <h2>Local demo</h2>
@@ -932,12 +964,11 @@ function App() {
   }, []);
   useEffect(() => {
     document.title =
-      "Quantara · " +
-      (route === "docs"
-        ? "Setup guide"
-        : Object.hasOwn(sections, route)
-          ? route
-          : "Agent treasury");
+      route === "docs"
+        ? "Quantara · Setup guide"
+        : localDemo && Object.hasOwn(sections, route)
+          ? "Quantara · " + route
+          : homepageTitle;
     const el = document.getElementById(route);
     if (el) el.scrollIntoView();
     else window.scrollTo(0, 0);

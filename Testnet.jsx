@@ -796,7 +796,7 @@ export default function Testnet({ route, Brand, Modal, demo }) {
         </div>
         <small className="disclaimer">
           Experimental testnet software · Use faucet funds only. Agent names and
-          addresses are public. No autonomous agent is connected.
+          addresses are public. External agents run independently of this page.
         </small>
         {picker && (
           <Modal title="Connect wallet" close={() => pick(false)}>

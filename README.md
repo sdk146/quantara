@@ -1,8 +1,20 @@
 # Quantara · QMS Testnet
 
-Quantara delegates a limited native QMS budget to an agent address. A browser wallet signs every transaction. The app never asks for a private key. Use test accounts and faucet funds only. Contracts are experimental and unaudited. An AI model is not included.
+Quantara gives an agent a limited native QMS budget without sharing the treasury owner’s key. The owner sets one supplier, a lifetime budget, a UTC daily cap and an automatic payment limit. The contract rechecks the limits on settlement. Use test accounts and faucet funds only. Contracts are experimental and unaudited.
 
-[View the treasury on QMS Testnet](https://usequantara.com/#qms/0x3A29b2aC1B90ebFfB09b46dD116bc34086c4B2e3) without a wallet, [watch the 70-second demo](https://usequantara.com/#walkthrough) or [open the setup guide](https://usequantara.com/#docs). The demo starts with the finalized deposit in the public treasury. It switches to two local test wallets to demonstrate payments, the daily cap and owner approval. English captions are available in the player.
+[View the live treasury](https://usequantara.com/#qms/0x3A29b2aC1B90ebFfB09b46dD116bc34086c4B2e3) · [Watch the 57-second walkthrough](https://usequantara.com/#walkthrough) · [Set up a treasury](https://usequantara.com/#docs)
+
+## Verify the testnet run
+
+The [reference agent](scripts/reference-agent.mjs) used the [TypeScript SDK](sdk) to pay 1 test QMS and request 2 more. A separate owner signature released the second payment. [Inspect all six receipts](proofs) or verify the recorded run against QMS without a wallet.
+
+```sh
+npm ci
+npm run compile
+node scripts/verify-proofs.mjs
+```
+
+The video follows this finalized run and labels the local replay of the blocked 3 QMS call. English captions are available. The worker is deterministic. Bring your own model or use a scripted integration. The browser app signs through a connected wallet and never asks for a private key.
 
 ## Run locally
 
@@ -23,7 +35,7 @@ Open [QMS Testnet](http://127.0.0.1:4178/#qms). The landing page also links to t
 5. Switch to the owner and open Requests. Check the full recipient and amount in the review dialog. Approve or reject. Each approval checks remaining budget and today's spend again. Open Activity for finalized events and QMSScan links.
 6. Pause or edit an agent to invalidate its prior proposals. Reject stale requests individually. A pause retains the unused allocation. To release it, reduce the lifetime budget to the amount already spent. Only the owner can withdraw unallocated funds.
 
-The owner and agent are separate signers. This version supports native QMS transfers to a fixed recipient only. No automated execution, token approvals, arbitrary contract calls, account recovery or post-quantum wallet signing.
+The owner and agent are separate signers. This version supports native QMS transfers to a fixed recipient only. The SDK supports a dedicated programmatic signer. Token approvals, arbitrary contract calls, account recovery and post-quantum wallet signing are outside this version.
 
 ## Network and recovery
 
@@ -41,10 +53,10 @@ The site includes AgentTreasury.json (ABI, creation bytecode, runtime hash), sta
 
 ## Reproduce checks
 
-- npm test compiles and runs local contract, wallet and receipt tests.
+- npm test compiles and runs local contract, wallet, SDK and receipt tests.
 - npm run probe uses only read-only QMS RPC, including a constructor simulation and gas estimate.
 - With npm start running, npm run check:live checks live network reads and missing-wallet recovery in Chrome. npm run check:wallet exercises the UI with an isolated Anvil RPC and mock EIP-1193 wallet. npm run check:ui verifies the local dashboard. Browser scripts use /usr/bin/google-chrome. The first two also accept a base URL ending in / as a positional argument.
 - node flow.mjs changes only the disposable local demo session. Run against a fresh local server.
 - node scripts/record.mjs records a separate silent local test run to /tmp/quantara-cohort.mp4. Requires Playwright's video recorder, ffmpeg and DejaVu Sans. The fixture supplies QMS-shaped RPC metadata on Anvil. No public testnet transactions are broadcast by the checks.
 
-Run `npm run preview` after `npm run release` for a loopback-only preview on http://127.0.0.1:4180/. Its Watch demo link plays the local simulation. The preview is separate from the development site on port 4178.
+Run `npm run preview` after `npm run release` for a loopback-only preview on http://127.0.0.1:4180/. Its Watch demo link plays the recorded QMS Testnet walkthrough. The preview is separate from the development site on port 4178.
