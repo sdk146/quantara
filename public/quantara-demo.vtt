@@ -1,77 +1,68 @@
 WEBVTT
 
-00:00:00.400 --> 00:00:03.200
-Say I want an agent to pay a supplier,
+00:00:00.300 --> 00:00:03.650
+How much would you let an agent spend
+without asking you first?
 
-00:00:03.200 --> 00:00:06.550
-but I want to approve
-the bigger payments myself.
+00:00:04.350 --> 00:00:08.200
+For this run, we gave ours five test QMS
 
-00:00:07.150 --> 00:00:10.800
-This is our treasury on the QMS testnet.
+00:00:08.250 --> 00:00:10.150
+and picked just one supplier.
 
-00:00:10.900 --> 00:00:13.650
-I put five test QMS in it.
+00:00:10.550 --> 00:00:12.250
+The agent can spend three a day.
 
-00:00:14.200 --> 00:00:18.150
-I’ll switch to a local demo
-with two test wallets,
+00:00:12.300 --> 00:00:14.800
+Anything over one needs the owner’s okay.
 
-00:00:18.150 --> 00:00:20.450
-so we can try a few payments.
+00:00:14.850 --> 00:00:17.850
+Here’s what happened on the QMS testnet.
 
-00:00:20.750 --> 00:00:22.500
-I’ve picked one supplier.
+00:00:18.400 --> 00:00:23.100
+Our example agent used the Quantara SDK
+to pay one.
 
-00:00:22.600 --> 00:00:25.400
-The agent can spend three a day,
+00:00:23.350 --> 00:00:24.900
+That went straight through.
 
-00:00:25.600 --> 00:00:28.650
-but anything over one needs my okay.
+00:00:25.050 --> 00:00:27.500
+So, could it spend another three?
 
-00:00:29.050 --> 00:00:31.000
-Now I’m using the agent wallet.
+00:00:28.350 --> 00:00:31.450
+We replayed that payment
+on a local copy of this block.
 
-00:00:31.100 --> 00:00:32.700
-Let’s send one.
+00:00:31.800 --> 00:00:33.300
+The contract stopped it.
 
-00:00:34.000 --> 00:00:35.650
-That goes straight through.
+00:00:33.400 --> 00:00:35.200
+Only two were left for the day.
 
-00:00:35.900 --> 00:00:38.150
-What if I try three more?
+00:00:35.300 --> 00:00:37.550
+Now look at the request for two.
 
-00:00:38.800 --> 00:00:40.950
-We’ve already spent one today,
+00:00:38.100 --> 00:00:40.100
+The supplier still has just one.
 
-00:00:41.050 --> 00:00:42.900
-so the contract blocks it.
+00:00:40.700 --> 00:00:42.150
+The agent’s done here.
 
-00:00:43.250 --> 00:00:44.950
-Two still fits.
+00:00:42.400 --> 00:00:44.150
+It can’t approve its own request.
 
-00:00:46.650 --> 00:00:49.950
-But it’s above the limit I set
-for a single payment,
+00:00:45.150 --> 00:00:47.800
+That took a separate signature
+from the owner.
 
-00:00:49.950 --> 00:00:51.600
-so I get a request.
+00:00:48.000 --> 00:00:49.150
+And there it is.
 
-00:00:51.900 --> 00:00:54.050
-See how the balance is still four?
+00:00:49.250 --> 00:00:51.750
+Three paid, two left in the treasury.
 
-00:00:56.450 --> 00:00:58.000
-Back in the owner wallet,
+00:00:52.700 --> 00:00:54.850
+You can check every receipt yourself,
 
-00:00:58.000 --> 00:01:00.550
-I can check the recipient and approve it.
-
-00:01:01.100 --> 00:01:02.750
-There’s the payment.
-
-00:01:03.700 --> 00:01:06.750
-Three spent today,
-two left in the treasury.
-
-00:01:07.000 --> 00:01:09.650
-And I can see exactly what happened here.
+00:00:54.950 --> 00:00:56.800
+without connecting a wallet.
