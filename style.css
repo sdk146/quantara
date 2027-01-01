@@ -292,6 +292,30 @@ nav {
   padding: 0 26px;
   font-size: 1rem;
 }
+.pitch .demoLink {
+  min-height: 44px;
+  padding-inline: 8px;
+  gap: 8px;
+  color: #ded5ff;
+  font-weight: 510;
+}
+.pitch .demoLink:hover {
+  color: white;
+  text-decoration: underline;
+  text-underline-offset: 4px;
+}
+@media (min-width: 681px) and (max-width: 1000px) {
+  .pitch .actions {
+    max-width: 46vw;
+    gap: 8px 12px;
+  }
+  .pitch .btn {
+    padding-inline: 16px;
+  }
+  .pitch .demoLink {
+    padding-inline: 0;
+  }
+}
 .hero img {
   position: absolute;
   width: 54%;
@@ -786,6 +810,10 @@ form button {
   .pitch .actions {
     gap: 10px;
     margin-top: 22px;
+  }
+  .pitch .demoLink {
+    font-size: 0.89rem;
+    padding-inline: 0;
   }
   .pitch .btn {
     padding: 0 14px;

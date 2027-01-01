@@ -1,5 +1,5 @@
 import React, { useState, useEffect, useRef } from "react";
-import { createRoot } from "react-dom/client";
+import { createRoot, hydrateRoot } from "react-dom/client";
 import "@fontsource-variable/geist";
 import {
   ArrowRight,
@@ -24,11 +24,9 @@ import {
   Menu,
 } from "lucide-react";
 import "./style.css";
-const homepageTitle = document.title;
+
 const localDemo = import.meta.env.MODE !== "release";
 const exampleTreasury = "#qms/0x3A29b2aC1B90ebFfB09b46dD116bc34086c4B2e3";
-const Community = React.lazy(() => import("./Community.jsx"));
-const Docs = React.lazy(() => import("./Docs.jsx"));
 const Testnet = React.lazy(() => import("./Testnet.jsx"));
 
 const features = [
@@ -55,7 +53,7 @@ const short = (s) => s.slice(0, 6) + "…" + s.slice(-4);
 const money = (n) => n.toLocaleString("en-US") + " QMS";
 function Brand() {
   return (
-    <a className="brand" href="#home">
+    <a className="brand" href="/">
       <i />
       QUANTARA
     </a>
@@ -140,11 +138,11 @@ function Landing() {
         <nav className={menu ? "open" : ""} onClick={() => setMenu(false)}>
           <a href="#product">Product</a>
           <a href="#workflow">How it works</a>
-          <a href="#leaderboard">Leaderboard</a>
-          <a href="#docs">Docs</a>
+          <a href="/leaderboard">Leaderboard</a>
+          <a href="/docs">Docs</a>
           <ProjectLinks />
         </nav>
-        <a href="#waitlist" className="btn primary">
+        <a href="/waitlist" className="btn primary">
           Join waitlist
         </a>
         <button
@@ -163,8 +161,7 @@ function Landing() {
               <Boxes /> QMS Testnet
             </span>
             <h1>
-              Give AI agents
-              <br />
+              Give AI agents <br />
               capital. <span>Keep control.</span>
             </h1>
             <p>
@@ -172,16 +169,19 @@ function Landing() {
               payments through QMS finality.
             </p>
             <div className="actions">
-              <a className="primary btn" href="#qms">
-                Launch app <ArrowRight />
+              <a className="primary btn" href="/waitlist">
+                Join waitlist <ArrowRight />
+              </a>
+              <a className="btn" href="#qms">
+                Launch app
               </a>
               {localDemo ? (
-                <a className="btn" href="#Overview">
+                <a className="demoLink" href="#Overview">
                   <Play />
                   Try local demo
                 </a>
               ) : (
-                <a className="btn" href="#walkthrough">
+                <a className="demoLink" href="#walkthrough">
                   <Play />
                   Watch demo
                 </a>
@@ -275,7 +275,7 @@ function Landing() {
           >
             agent’s payment receipts
           </a>{" "}
-          or <a href="#docs/setup">set up your own treasury</a>.
+          or <a href="/docs#setup">set up your own treasury</a>.
         </p>
         <div className="actions">
           <a className="btn primary" href={exampleTreasury}>
@@ -505,7 +505,7 @@ function Dashboard({ page }) {
             )}
           </a>
         ))}
-        <a href="#docs">
+        <a href="/docs">
           <BookOpen />
           Docs
         </a>
@@ -880,57 +880,29 @@ function Dashboard({ page }) {
     </div>
   );
 }
-function App() {
-  const [route, change] = useState(location.hash.slice(1));
+// Only the app, local demo and in-page anchors share the homepage.
+function Home() {
+  const [route, change] = useState(() =>
+    import.meta.env.SSR ? "" : location.hash.slice(1),
+  );
   useEffect(() => {
-    const update = () => change(location.hash.slice(1));
+    const update = () => {
+      if (!redirectBookmark()) change(location.hash.slice(1));
+    };
     window.addEventListener("hashchange", update);
     return () => window.removeEventListener("hashchange", update);
   }, []);
-  const communityTitle =
-    route === "waitlist"
-      ? "Waitlist"
-      : route === "leaderboard"
-        ? "Leaderboard"
-        : null;
-  const inDocs = route === "docs" || route.startsWith("docs/");
   useEffect(() => {
-    if (inDocs) return;
-    document.title = communityTitle
-      ? "Quantara · " + communityTitle
-      : localDemo && Object.hasOwn(sections, route)
-        ? "Quantara · " + route
-        : homepageTitle;
+    const title = document.title;
+    if (localDemo && Object.hasOwn(sections, route))
+      document.title = "Quantara · " + route;
     const el = document.getElementById(route);
     if (el) el.scrollIntoView();
     else window.scrollTo(0, 0);
-  }, [route, inDocs, communityTitle]);
-  if (communityTitle)
-    return (
-      <React.Suspense
-        fallback={<div className="loading">Opening {communityTitle}…</div>}
-      >
-        <Community
-          route={route}
-          Brand={Brand}
-          Modal={Modal}
-          ProjectFooter={ProjectFooter}
-        />
-      </React.Suspense>
-    );
-  if (inDocs)
-    return (
-      <React.Suspense
-        fallback={<div className="loading">Opening documentation…</div>}
-      >
-        <Docs
-          route={route}
-          Brand={Brand}
-          ProjectFooter={ProjectFooter}
-          localDemo={localDemo}
-        />
-      </React.Suspense>
-    );
+    return () => {
+      document.title = title;
+    };
+  }, [route]);
   if (route === "qms" || route.startsWith("qms/"))
     return (
       <React.Suspense
@@ -946,4 +918,45 @@ function App() {
     <Landing />
   );
 }
-createRoot(document.getElementById("root")).render(<App />);
+
+// Both the build and browser render the same initial public view. Leave
+// member details, rankings and wallet access to the browser after hydration.
+export async function pageFor(path) {
+  if (path === "/docs") {
+    const { default: Docs } = await import("./Docs.jsx");
+    return <Docs {...{ Brand, ProjectFooter, localDemo }} />;
+  }
+  if (path === "/waitlist" || path === "/leaderboard") {
+    const { default: Community } = await import("./Community.jsx");
+    return (
+      <Community route={path.slice(1)} {...{ Brand, Modal, ProjectFooter }} />
+    );
+  }
+  return <Home />;
+}
+
+function redirectBookmark() {
+  const match = location.hash.match(
+    /^#(waitlist|leaderboard|docs)(?:\/([a-z]+))?$/,
+  );
+  if (!match || location.pathname !== "/") return false;
+  const [, page, topic] = match;
+  const anchor = page === "docs" && topic ? "#" + topic : "";
+  location.replace("/" + page + location.search + anchor);
+  return true;
+}
+
+if (!import.meta.env.SSR && !redirectBookmark()) {
+  const root = document.getElementById("root");
+  const path = location.pathname;
+  const hash = location.hash.slice(1);
+  const appView =
+    path === "/" &&
+    (hash === "qms" ||
+      hash.startsWith("qms/") ||
+      (localDemo && Object.hasOwn(sections, hash)));
+  pageFor(path).then((view) => {
+    if (root.hasChildNodes() && !appView) hydrateRoot(root, view);
+    else createRoot(root).render(view);
+  });
+}

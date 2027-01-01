@@ -18,7 +18,6 @@ const topics = [
   ["proofs", "Transaction proofs", ProofGuide],
   ["recovery", "Troubleshooting", Recovery],
 ];
-const linkFor = (key) => (key === "overview" ? "#docs" : "#docs/" + key);
 
 function Setup() {
   return (
@@ -54,7 +53,7 @@ function Setup() {
         <li>
           <h3>Deploy as the owner</h3>
           <p>
-            <a href="#qms">Open testnet</a>, connect the owner account and
+            <a href="/#qms">Open testnet</a>, connect the owner account and
             switch to QMS Testnet (chain ID 19480). Select{" "}
             <strong>Deploy treasury</strong>, deposit 5 test QMS and confirm in
             your wallet. Once the transaction is finalized, copy the treasury
@@ -109,9 +108,9 @@ function Overview() {
         payment needs a second signature.
       </p>
       <p>
-        Open the <a href={"#qms/" + proof.treasury}>live treasury</a> to inspect
-        balances and finalized activity without connecting a wallet. The{" "}
-        <a href="#walkthrough">57‑second walkthrough</a> follows the same
+        Open the <a href={"/#qms/" + proof.treasury}>live treasury</a> to
+        inspect balances and finalized activity without connecting a wallet. The{" "}
+        <a href="/#walkthrough">57‑second walkthrough</a> follows the same
         testnet run.
       </p>
       <h2 className="docSub">Who does what?</h2>
@@ -124,15 +123,15 @@ function Overview() {
         <dt>Agent</dt>
         <dd>
           Signs a payment through a browser wallet or the{" "}
-          <a href="#docs/sdk">TypeScript SDK</a>. A script or your own AI
-          application can run the worker. Quantara does not host a model or sign
-          on your behalf.
+          <a href="#sdk">TypeScript SDK</a>. A script or your own AI application
+          can run the worker. Quantara does not host a model or sign on your
+          behalf.
         </dd>
         <dt>Supplier</dt>
         <dd>
           Receives native test QMS at the address in the policy. A supplier can
-          use the <a href="#docs/events">execution event</a> and block finality
-          to confirm payment.
+          use the <a href="#events">execution event</a> and block finality to
+          confirm payment.
         </dd>
       </dl>
       <h2 className="docSub">Network and deployment</h2>
@@ -344,7 +343,7 @@ function Recovery() {
         <dd>
           Activity shows finalized events in 500-block pages, each fetched in
           ranges of at most 100 blocks. Use Older blocks to go back or follow
-          the exact links in <a href="#docs/proofs">Transaction proofs</a>.
+          the exact links in <a href="#proofs">Transaction proofs</a>.
           Historical reads depend on the RPC retaining those blocks.
         </dd>
       </dl>
@@ -352,22 +351,21 @@ function Recovery() {
   );
 }
 
-export default function Docs({ route, Brand, ProjectFooter, localDemo }) {
+export default function Docs({ Brand, ProjectFooter, localDemo }) {
   const [active, setActive] = useState("overview");
   useLayoutEffect(() => {
-    const key =
-      topics.find(([id]) => linkFor(id) === "#" + route)?.[0] ?? "overview";
-    document.title = "Quantara Docs · " + topics.find(([id]) => id === key)[1];
-    if (key === "overview") {
-      window.scrollTo(0, 0);
-      document.querySelector(".docHome")?.focus({ preventScroll: true });
-    } else {
-      const heading = document.getElementById("docs/" + key);
+    function focusTopic() {
+      const key = location.hash.slice(1);
+      if (!topics.some(([id]) => id === key)) return;
+      const heading = document.getElementById(key);
       heading?.focus({ preventScroll: true });
       heading?.scrollIntoView({ block: "start" });
+      setActive(key);
     }
-    setActive(key);
-  }, [route]);
+    focusTopic();
+    window.addEventListener("hashchange", focusTopic);
+    return () => window.removeEventListener("hashchange", focusTopic);
+  }, []);
   useEffect(() => {
     const headings = Array.from(
       document.querySelectorAll(".guide [data-topic]"),
@@ -386,13 +384,13 @@ export default function Docs({ route, Brand, ProjectFooter, localDemo }) {
     <div className="guide" id="docs">
       <header>
         <Brand />
-        <a className="btn primary" href="#qms">
+        <a className="btn primary" href="/#qms">
           Open testnet <ArrowRight />
         </a>
       </header>
       <div className="docLayout">
         <nav aria-label="Documentation" className="docNav">
-          <a className="docHome" href="#home">
+          <a className="docHome" href="/">
             <ArrowLeft />
             Back to homepage
           </a>
@@ -400,7 +398,7 @@ export default function Docs({ route, Brand, ProjectFooter, localDemo }) {
             {topics.map(([key, title]) => (
               <a
                 key={key}
-                href={linkFor(key)}
+                href={"#" + key}
                 aria-current={active === key ? "location" : undefined}
               >
                 {title}
@@ -412,18 +410,18 @@ export default function Docs({ route, Brand, ProjectFooter, localDemo }) {
           {topics.map(([key, title, Content], index) => {
             const Heading = index === 0 ? "h1" : "h2";
             return (
-              <section key={key} aria-labelledby={"docs/" + key}>
-                <Heading id={"docs/" + key} data-topic={key} tabIndex={-1}>
+              <section key={key} aria-labelledby={key}>
+                <Heading id={key} data-topic={key} tabIndex={-1}>
                   {index === 0 ? "Quantara documentation" : title}
                 </Heading>
                 <Content />
                 {key === "setup" && (
                   <p>
-                    <a href="#qms">Open testnet</a>
+                    <a href="/#qms">Open testnet</a>
                     {localDemo && (
                       <>
                         {" "}
-                        · <a href="#Overview">Try local demo</a>
+                        · <a href="/#Overview">Try local demo</a>
                       </>
                     )}
                   </p>

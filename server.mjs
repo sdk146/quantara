@@ -40,14 +40,16 @@ async function serveDemo(req, res) {
     return end(403, { error: "Use the local URL" });
   const path = req.url.split("?")[0];
   if (path !== "/api") {
+    const page = ["/docs", "/leaderboard", "/waitlist"].includes(path);
     if (
+      !page &&
       !/^\/(assets\/[\w.-]+|quantara\.png|AgentTreasury\.json|standard-input\.json)?$/.test(
         path,
       )
     )
       return end(404, {});
     try {
-      const file = path === "/" ? "/index.html" : path;
+      const file = path === "/" ? "/index.html" : page ? path + ".html" : path;
       const data = await readFile("dist" + file);
       res.setHeader(
         "Content-Type",

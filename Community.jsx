@@ -203,6 +203,7 @@ function WalletControl({ Modal, onJoin, wallet, mode, registered, disabled }) {
       if (
         siwe.domain !== location.host ||
         siwe.address !== account ||
+        // The signed challenge retains its original URI for existing clients.
         siwe.uri !== location.origin + "/#waitlist" ||
         siwe.chainId !== qms.id ||
         siwe.nonce !== nonce
@@ -405,7 +406,7 @@ function Member({ member, update, Modal }) {
         ) : (
           <>
             {" "}
-            <a href="#qms">Deploy a treasury</a> with your registered wallet or
+            <a href="/#qms">Deploy a treasury</a> with your registered wallet or
             enter an existing treasury address below.
           </>
         )}
@@ -420,7 +421,7 @@ function Member({ member, update, Modal }) {
           >
             {short(member.address)}
           </a>
-          <a href="#leaderboard">Rank #{number(member.rank)}</a>
+          <a href="/leaderboard">Rank #{number(member.rank)}</a>
         </div>
         {member.entry && (
           <a
@@ -470,7 +471,7 @@ function Member({ member, update, Modal }) {
         ) : (
           <>
             <div className="walletLine">
-              <a href={"#qms/" + member.treasury} title={member.treasury}>
+              <a href={"/#qms/" + member.treasury} title={member.treasury}>
                 Treasury {short(member.treasury)}
               </a>
               <button
@@ -597,10 +598,15 @@ function Waitlist({ Modal }) {
   return (
     <main className={"waitlistGrid" + (showEntry ? " campaignGrid" : "")}>
       <div className="entryArea">
-        {member !== undefined && <QuantaraArt />}
+        <QuantaraArt />
         {member === undefined ? (
           <>
-            <h1>Quantara waitlist</h1>
+            <h1>Join the waitlist</h1>
+            <p className="communityIntro">
+              Register a public QMS Testnet wallet for early access to Quantara.
+              Complete treasury tasks to earn points on the{" "}
+              <a href="/leaderboard">leaderboard</a>. Use test funds only.
+            </p>
             {error ? (
               <>
                 <p role="alert">{error}</p>
@@ -630,7 +636,7 @@ function Waitlist({ Modal }) {
                 >
                   {short(registration.address)}
                 </a>
-                <a href="#leaderboard">Rank #{number(registration.rank)}</a>
+                <a href="/leaderboard">Rank #{number(registration.rank)}</a>
               </div>
               <p>
                 Only the wallet owner can link a treasury, verify tasks or leave
@@ -680,7 +686,7 @@ function Waitlist({ Modal }) {
                 treasury and score will be public.
               </p>
               <WalletControl {...{ Modal, wallet }} onJoin={update} />
-              <a href="#leaderboard">View leaderboard</a>
+              <a href="/leaderboard">View leaderboard</a>
             </div>
           </>
         )}
@@ -743,15 +749,15 @@ function Waitlist({ Modal }) {
                 className="btn"
                 href={
                   (member ?? registration)?.treasury
-                    ? "#qms/" + (member ?? registration).treasury
-                    : "#qms"
+                    ? "/#qms/" + (member ?? registration).treasury
+                    : "/#qms"
                 }
               >
                 {(member ?? registration)?.treasury
                   ? "Open treasury"
                   : "Start on testnet"}
               </a>
-              <a href="#docs/setup">Setup guide</a>
+              <a href="/docs#setup">Setup guide</a>
               <a
                 href="https://faucet.testnet.qms.finance/"
                 target="_blank"
@@ -817,7 +823,7 @@ function Leaderboard() {
             tie, the first wallet to reach the score ranks higher.
           </p>
           {view?.rows.length > 0 && (
-            <a href="#waitlist" className="btn primary">
+            <a href="/waitlist" className="btn primary">
               {address ? "My progress" : "Join waitlist"}
             </a>
           )}
@@ -892,7 +898,7 @@ function Leaderboard() {
                     </th>
                     <td>
                       {row.treasury ? (
-                        <a href={"#qms/" + row.treasury} title={row.treasury}>
+                        <a href={"/#qms/" + row.treasury} title={row.treasury}>
                           View
                         </a>
                       ) : (
@@ -923,7 +929,7 @@ function Leaderboard() {
                 Join the waitlist, then verify up to five treasury tasks to earn
                 points.
               </p>
-              <a className="btn primary" href="#waitlist">
+              <a className="btn primary" href="/waitlist">
                 Join waitlist
               </a>
             </div>
@@ -956,19 +962,19 @@ export default function Community({ route, Brand, ProjectFooter, Modal }) {
         <div className="communityNav" role="navigation" aria-label="Community">
           <a
             aria-current={route === "waitlist" ? "page" : undefined}
-            href="#waitlist"
+            href="/waitlist"
           >
             Waitlist
           </a>
           <a
             aria-current={route === "leaderboard" ? "page" : undefined}
-            href="#leaderboard"
+            href="/leaderboard"
           >
             Leaderboard
           </a>
-          <a href="#docs">Docs</a>
+          <a href="/docs">Docs</a>
         </div>
-        <a className="btn" href="#qms">
+        <a className="btn" href="/#qms">
           Launch app
         </a>
       </header>
