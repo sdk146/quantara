@@ -10,7 +10,6 @@
   border-bottom: 1px solid var(--line);
 }
 .communityNav,
-.boardTitle,
 .boardMeta,
 .walletLine,
 .taskHeading,
@@ -244,7 +243,8 @@
   padding: 0 24px;
 }
 .boardMeta {
-  margin: 35px 0 10px;
+  padding: 12px 24px;
+  border-bottom: 1px solid var(--line);
   font-weight: 500;
 }
 .boardMeta button {
@@ -268,6 +268,9 @@
   font-size: 0.88rem;
   padding-block: 14px;
 }
+.rankings thead th:first-child {
+  white-space: nowrap;
+}
 .rankings tr :first-child:is(th, td) {
   width: 14%;
 }
@@ -277,7 +280,7 @@
 .rankings tbody td:last-child {
   font-weight: 650;
 }
-.rankings tbody td span {
+.rankings tbody td .maxScore {
   color: var(--muted);
   font-size: 0.84rem;
   font-weight: 450;
@@ -293,15 +296,16 @@
   margin-top: 24px;
 }
 .emptyBoard {
-  border-block: 1px solid var(--line);
-  padding: clamp(50px, 6vw, 80px) 0;
+  padding: clamp(40px, 5vw, 72px) 20px;
   text-align: center;
 }
 .emptyBoard p {
   margin-top: 10px;
 }
 .emptyBoard a {
-  margin: 12px auto 0;
+  margin: 24px auto 0;
+  width: fit-content;
+  padding-inline: 24px;
 }
 @media (max-width: 980px) {
   .waitlistGrid {
@@ -361,9 +365,6 @@
   .taskLinks .btn {
     width: 100%;
   }
-  .boardTitle .btn {
-    order: 2;
-  }
   .rankings :is(th, td) {
     padding: 9px 6px;
     font-size: 0.87rem;
@@ -372,17 +373,17 @@
     font-size: 0.79rem;
   }
   .rankings tr :first-child:is(th, td) {
-    padding-left: 1px;
+    padding-left: 8px;
     width: 13%;
   }
   .rankings tr :last-child:is(th, td) {
-    padding-right: 1px;
+    padding-right: 8px;
   }
-  .rankings tbody td span {
+  .rankings tbody td .maxScore {
     display: none;
   }
   .boardMeta {
-    margin-top: 22px;
+    padding: 8px 12px;
   }
   .community .paging {
     gap: 4px;
@@ -427,98 +428,566 @@
 .community .joinBlock .notice:empty {
   display: none;
 }
-.community .entryTasks h2 {
-  margin-bottom: 9px;
+
+/* The campaign and rankings share the home page artwork. */
+.quantaraArt {
+  position: relative;
+  isolation: isolate;
+  pointer-events: none;
+  height: 286px;
+  display: grid;
+  place-items: center;
+  background: radial-gradient(ellipse closest-side, #6129cb4d, transparent);
 }
-.community .entryTasks li {
-  padding: 13px 0;
+.quantaraArt img {
+  position: absolute;
+  height: 112%;
+  width: auto;
+  mix-blend-mode: screen;
+  mask-image: radial-gradient(ellipse, #000 49%, transparent 71%);
 }
-.community .entryTasks li h3 {
-  margin: 2px 0;
+.quantaraArt svg {
+  position: absolute;
+  width: 100%;
+  height: 100%;
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    black 25% 75%,
+    transparent
+  );
+}
+.community {
+  overflow-x: clip;
+}
+.community .campaignGrid {
+  margin: clamp(32px, 4vw, 60px) auto 64px;
+  grid-template-columns: minmax(0, 0.74fr) minmax(0, 1fr);
+  gap: clamp(40px, 5vw, 80px);
+}
+.campaignGrid .entryArea {
+  text-align: center;
+  align-self: start;
+  position: sticky;
+  top: 24px;
+  margin: 0;
+}
+.campaignGrid h1 {
+  font-size: 3rem;
+  margin-top: 24px;
+}
+.campaignGrid .communityIntro {
+  font-size: 1.04rem;
+  max-width: 38ch;
+  text-wrap: pretty;
+  margin: 16px auto 0;
+}
+.campaignGrid .joinBlock {
+  margin: 24px auto 0;
+  padding: 0;
+  background: none;
+  border: 0;
+  max-width: 380px;
+}
+.community .campaignGrid .joinBlock > .primary {
+  min-height: 50px;
+  margin-top: 0;
+  font-size: 1.04rem;
+}
+.campaignGrid .joinBlock .walletLine {
+  margin: 0 0 8px;
+}
+.campaignGrid .joinBlock p.walletHint {
+  color: var(--muted);
+  font-size: 0.87rem;
+  margin-top: 12px;
+}
+.community .campaignGrid .joinBlock > a:not(.btn) {
+  text-decoration: none;
+  margin-top: 16px;
+}
+.community .campaignGrid .joinBlock > a:not(.btn):hover {
+  text-decoration: underline;
+}
+.entryTasks,
+.boardSurface {
+  border-radius: 16px;
+  border: 1px solid #393258;
+  background: linear-gradient(138deg, #171333, #0d0c25 65%);
+}
+.entryTasks {
+  padding: 26px 30px;
+}
+.entryTasks h2 {
+  font-size: 1.5rem;
+}
+.entryTasks .taskHeading span {
+  font-size: 0.9rem;
+}
+.entryTasks .taskMeter {
+  margin: 14px 0 0;
+}
+.entryTasks ol {
+  margin: 8px 0 0;
+}
+.entryTasks li {
+  display: block;
+  padding: 10px 0;
+}
+.entryTasks li:first-child {
+  border: 0;
+}
+.entryTasks li:has(.stepBody) {
+  padding-bottom: 20px;
+}
+.stepTitle {
+  display: grid;
+  grid-template-columns: 28px 1fr auto;
+  align-items: center;
+  gap: 12px;
+}
+.entryTasks .stepMark {
+  width: 28px;
+  height: 28px;
+  color: #dcc6ff;
+  background: #2f2455;
+  font-size: 0.86rem;
+  transition:
+    background-color 0.18s,
+    color 0.18s;
+}
+.entryTasks .filled {
+  color: #86f3da;
+  background: #143b3c;
+}
+.entryTasks .stepTitle h3 {
+  margin: 0;
+  font-size: 1.02rem;
+  font-weight: 560;
 }
 .community .entryTasks li a:not(.btn) {
-  display: inline;
-  font-size: inherit;
-}
-.entryTasks label {
-  display: block;
-  margin-top: 12px;
-  font-size: 0.91rem;
-  font-weight: 550;
-}
-.entryTasks input:not([type="checkbox"]) {
-  padding: 10px 12px;
-  min-height: 44px;
-  font-size: 1rem;
-}
-.entryTasks input::placeholder {
-  color: var(--muted);
-}
-.entryTasks .confirmTask {
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  min-height: 40px;
-  font-weight: 430;
-  color: #cfcae7;
-  margin-top: 0;
-  cursor: pointer;
-}
-.community .entryTasks input[type="checkbox"] {
-  width: 18px;
-  height: 18px;
-  min-height: 18px;
-  padding: 0;
+  gap: 4px;
   margin: 0;
-  flex-shrink: 0;
-  cursor: pointer;
-  accent-color: #8140e6;
+  min-height: 44px;
+  font-size: 0.88rem;
+  text-decoration: none;
 }
-.entryTasks form > .primary {
-  width: 100%;
-  min-height: 46px;
+.community .entryTasks h3 a:not(.btn) {
+  font-size: inherit;
+  color: inherit;
+  font-weight: inherit;
+}
+.community .entryTasks li a:not(.btn):hover {
+  color: #e4ccff;
+  text-decoration: underline;
+}
+.stepTitle h3 svg {
+  color: var(--violet);
+}
+.confirmTask {
+  display: inline-grid;
+  position: relative;
+  grid-template-columns: 19px auto;
+  align-items: center;
+  gap: 8px;
+  color: #c7c3e0;
+  min-height: 44px;
+  padding-left: 10px;
+  font-size: 0.92rem;
+  cursor: pointer;
+}
+.confirmTask input {
+  appearance: none;
+  margin: 0;
+  width: 19px;
+  height: 19px;
+  min-height: 0;
+  border: 1px solid #9389ba;
+  padding: 0;
+  border-radius: 5px;
+  cursor: pointer;
+}
+.confirmTask svg {
+  display: none;
+  position: absolute;
+  left: 12px;
+  pointer-events: none;
+  color: white;
+}
+.confirmTask:hover input {
+  border-color: #d8b7ff;
+}
+.confirmTask input:checked {
+  background: #7440df;
+  border-color: #b28fff;
+}
+.confirmTask input:checked + svg {
+  display: block;
+}
+.stepBody {
+  margin-left: 40px;
+}
+.entryTasks p {
+  font-size: 0.89rem;
+  line-height: 1.5;
+  text-wrap: pretty;
+}
+.proofField {
+  margin-top: 12px;
+}
+.proofField label {
+  font-size: 0.9rem;
+  font-weight: 520;
+}
+.proofField input {
+  display: block;
   font-size: 1rem;
+  min-height: 44px;
+  background: #08071c;
+  border-color: #514973;
+  padding-inline: 12px;
+}
+.proofField input::placeholder {
+  font-size: 0.92rem;
+  color: #aaa4c5;
+}
+.proofField input[aria-invalid="true"] {
+  border-color: #ed97a6;
 }
 .entryTasks .error {
-  margin: 0 0 12px;
+  margin-top: 8px;
 }
 .copyAddress {
   display: flex;
   align-items: center;
-  gap: 10px;
+  gap: 8px;
   justify-content: space-between;
-  background: #100d28;
-  border: 1px solid var(--line);
-  padding: 3px 5px 3px 12px;
-  margin: 12px 0 8px;
+  background: #211a42;
   border-radius: 8px;
+  padding-left: 12px;
+  color: #e0d2ff;
 }
 .copyAddress code {
-  font-size: 0.88rem;
-  line-height: 1.55;
+  font-size: 0.86rem;
+  line-height: 1.5;
   user-select: all;
+  padding-block: 8px;
+  text-align: left;
+  text-wrap: balance;
 }
 .copyAddress button {
   width: 44px;
+  margin: 0;
   flex-shrink: 0;
   padding: 0;
   background: transparent;
   border: 0;
 }
 .copyAddress button:hover {
-  background: #2a2450;
+  background: #3b305f;
 }
-.copyAddress + span {
+.addressField > span {
   color: #86e8cf;
   font-size: 0.86rem;
 }
+.recipient {
+  margin-bottom: 8px;
+}
+.entryTasks .taskNote,
+.entryTasks .signReminder {
+  font-size: 0.84rem;
+  margin-top: 12px;
+}
+.entryTasks form > .primary {
+  width: 100%;
+  min-height: 46px;
+  margin-top: 16px;
+  font-size: 1rem;
+}
+.entryTasks form > .primary:disabled {
+  background: #292447;
+  color: #c4bfdb !important;
+  border-color: #3b345f;
+  box-shadow: none;
+  opacity: 1;
+  filter: none;
+}
+.signReminder {
+  text-align: center;
+}
+.entryTasks .signReminder {
+  margin: 0 0 -12px;
+}
+.entryTasks .signReminder button {
+  margin: 0;
+  color: var(--violet);
+}
+.waitlistGrid:not(.campaignGrid) .quantaraArt {
+  height: 156px;
+  margin-bottom: 16px;
+}
+.waitlistGrid:not(.campaignGrid)
+  .entryArea:has(.quantaraArt)
+  :is(h1, .communityIntro) {
+  text-align: center;
+  margin-inline: auto;
+}
+.waitlistGrid:not(.campaignGrid) h1 {
+  font-size: 2.25rem;
+}
+.boardSurface {
+  overflow: clip;
+}
+@media (min-width: 681px) and (max-width: 820px) {
+  .community header .btn {
+    margin-left: 0;
+  }
+}
+@media (max-width: 790px) {
+  .waitlistGrid:not(.campaignGrid) .quantaraArt {
+    height: 96px;
+  }
+  .waitlistGrid:not(.campaignGrid) h1 {
+    font-size: 1.875rem;
+  }
+}
+.boardTitle {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 1fr);
+  align-items: center;
+  gap: 32px;
+  padding-bottom: 32px;
+}
+.boardTitle .quantaraArt {
+  height: 196px;
+}
+.boardTitle .btn {
+  width: fit-content;
+  margin-top: 20px;
+}
+.emptyBoard > svg {
+  width: 40px;
+  height: 40px;
+  color: var(--violet);
+  stroke-width: 1.5;
+  margin-bottom: 16px;
+}
+.boardSurface > .error {
+  padding: 20px;
+}
+.rankPlace {
+  display: inline-grid;
+  min-width: 32px;
+  min-height: 32px;
+  place-items: center;
+  border-radius: 50%;
+  font-weight: 600;
+}
+.place1 {
+  color: #ffdf93;
+  background: #473527;
+}
+.place2 {
+  color: #dedffd;
+  background: #303151;
+}
+.place3 {
+  color: #ffb39e;
+  background: #472c39;
+}
+.scoreTrack {
+  display: inline-flex;
+  gap: 4px;
+  margin-right: 12px;
+  vertical-align: middle;
+}
+.scoreTrack i {
+  width: 16px;
+  height: 5px;
+  background: #373153;
+  border-radius: 2px;
+}
+.scoreTrack .earned {
+  background: #b17cff;
+}
+.rankings table :is(th, td):first-child {
+  padding-left: 24px;
+}
+.rankings table :is(th, td):last-child {
+  padding-right: 24px;
+}
+.rankings tbody tr:not(.myRow):hover {
+  background: #191637;
+}
+@media (max-height: 720px) {
+  .campaignGrid .entryArea {
+    position: static;
+  }
+  .quantaraArt {
+    height: 192px;
+  }
+}
+@media (max-width: 1120px) {
+  .community .campaignGrid {
+    width: 92%;
+    gap: 28px;
+    grid-template-columns: minmax(0, 0.66fr) minmax(0, 1fr);
+  }
+  .campaignGrid h1,
+  .boardTitle h1 {
+    font-size: 2.4rem;
+  }
+  .entryTasks {
+    padding: 20px;
+  }
+  .stepTitle {
+    gap: 8px;
+  }
+  .stepBody {
+    margin-left: 36px;
+  }
+  .quantaraArt {
+    height: 200px;
+  }
+}
+@media (max-width: 900px) {
+  .stepBody {
+    margin-left: 0;
+  }
+  .community .campaignGrid {
+    gap: 20px;
+  }
+  .campaignGrid h1 {
+    font-size: 2.125rem;
+  }
+  .campaignGrid .communityIntro {
+    font-size: 1rem;
+  }
+  .entryTasks .stepTitle h3 {
+    font-size: 0.95rem;
+  }
+}
+@media (max-width: 790px) {
+  .community .campaignGrid {
+    width: min(92%, 600px);
+    display: block;
+  }
+  .campaignGrid .entryArea {
+    position: static;
+    margin-bottom: 24px;
+  }
+  .quantaraArt {
+    height: 144px;
+  }
+  .campaignGrid h1 {
+    margin-top: 16px;
+  }
+  .campaignGrid .communityIntro {
+    margin-top: 10px;
+  }
+  .campaignGrid .joinBlock {
+    margin-top: 16px;
+  }
+  .community .campaignGrid .joinBlock > a:not(.btn) {
+    margin-top: 4px;
+  }
+  .boardTitle {
+    gap: 16px;
+  }
+  .boardTitle .quantaraArt {
+    height: 140px;
+  }
+  .scoreTrack {
+    display: none;
+  }
+  .rankings table :is(th, td):first-child {
+    padding-left: 8px;
+  }
+  .rankings table :is(th, td):last-child {
+    padding-right: 8px;
+  }
+}
 @media (max-width: 680px) {
-  .entryTasks li {
-    gap: 10px;
-    grid-template-columns: 28px minmax(0, 1fr);
+  .community .campaignGrid {
+    margin: 20px auto 42px;
+  }
+  .campaignGrid h1,
+  .boardTitle h1 {
+    font-size: 2rem;
+  }
+  .boardTitle {
+    display: flex;
+    flex-direction: column-reverse;
+    text-align: center;
+    padding-bottom: 24px;
+  }
+  .boardTitle .btn {
+    margin-inline: auto;
+  }
+  .quantaraArt,
+  .boardTitle .quantaraArt {
+    height: 106px;
+    width: 100%;
+  }
+  .entryTasks {
+    padding: 16px;
+  }
+  .entryTasks h2 {
+    font-size: 1.26rem;
+  }
+  .entryTasks .taskHeading {
+    gap: 4px;
+  }
+  .entryTasks .taskHeading span {
+    font-size: 0.84rem;
   }
   .entryTasks .stepMark {
-    width: 28px;
-    height: 28px;
+    width: 24px;
+    height: 24px;
+    font-size: 0.78rem;
+  }
+  .stepTitle {
+    grid-template-columns: 24px 1fr auto;
+    gap: 8px;
+  }
+  .stepBody {
+    margin-top: 4px;
+  }
+  .confirmTask {
+    padding-left: 4px;
+    font-size: 0.85rem;
+  }
+  .confirmTask svg {
+    left: 6px;
+  }
+  .entryTasks p {
+    font-size: 0.875rem;
+  }
+  .entryTasks li {
+    padding: 8px 0;
+  }
+  .community .entryTasks li a:not(.btn) {
+    gap: 3px;
+  }
+  .community .entryTasks li .stepTitle > a:not(.btn) {
+    font-size: 0.82rem;
+  }
+}
+@media (max-width: 370px) {
+  .entryTasks {
+    padding: 12px;
+  }
+  .campaignGrid h1,
+  .boardTitle h1 {
+    font-size: 1.84rem;
+  }
+  .entryTasks .stepTitle h3 {
+    font-size: 0.91rem;
+  }
+  .stepTitle {
+    gap: 6px;
+  }
+  .entryTasks .taskHeading span {
+    font-size: 0.8rem;
   }
 }

@@ -346,9 +346,13 @@ function Chart({ log }) {
 function Modal({ title, children, close, locked }) {
   const ref = useRef();
   useEffect(() => {
-    let d = ref.current;
+    const d = ref.current;
+    const trigger = document.activeElement;
     d.showModal();
-    return () => d.close();
+    return () => {
+      d.close();
+      if (trigger?.isConnected) trigger.focus({ preventScroll: true });
+    };
   }, []);
   return (
     <dialog

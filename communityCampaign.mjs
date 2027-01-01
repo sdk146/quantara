@@ -47,22 +47,28 @@ export function campaignSettings({ post, treasury, amount }) {
     amount,
   };
 }
-export function readEntry(body, campaign) {
-  if (body.follow !== true || body.like !== true || body.repost !== true)
-    throw new ProofError("Confirm you completed the X tasks.", 400);
-  const reply = status(body.reply);
-  if (!reply || reply === status(campaign.post))
-    throw new ProofError(
-      "Paste the link to your own X reply with your wallet address.",
-      400,
-    );
-  const raw =
-    typeof body.transaction === "string" ? body.transaction.trim() : "";
-  const hash = isHash(raw)
+export function replyId(raw, post) {
+  const id = status(raw);
+  return id && id !== status(post) ? id : null;
+}
+export function transactionHash(input) {
+  const raw = typeof input === "string" ? input.trim() : "";
+  return isHash(raw)
     ? raw
     : link(raw, ["testnet.qmsscan.io"])?.match(
         /^\/tx\/(0x[a-fA-F0-9]{64})\/?$/,
       )?.[1];
+}
+export function readEntry(body, campaign) {
+  if (body.follow !== true || body.like !== true || body.repost !== true)
+    throw new ProofError("Confirm you completed the X tasks.", 400);
+  const reply = replyId(body.reply, campaign.post);
+  if (!reply)
+    throw new ProofError(
+      "Paste the link to your own X reply with your wallet address.",
+      400,
+    );
+  const hash = transactionHash(body.transaction);
   if (!hash)
     throw new ProofError(
       "Paste a QMSScan testnet transaction link or its full hash.",

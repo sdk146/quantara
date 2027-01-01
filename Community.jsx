@@ -1,5 +1,5 @@
 import React, { useEffect, useState } from "react";
-import { Check, ArrowUpRight, RefreshCw } from "lucide-react";
+import { Check, ArrowUpRight, RefreshCw, Trophy } from "lucide-react";
 import { stringToHex } from "viem";
 import { parseSiweMessage } from "viem/siwe";
 import { qms, getSession, walletError } from "./wallet.mjs";
@@ -101,6 +101,31 @@ function useMember() {
     reload: () => setVersion((x) => x + 1),
   };
 }
+function QuantaraArt() {
+  return (
+    <div className="quantaraArt" aria-hidden="true">
+      <svg viewBox="0 0 640 220" preserveAspectRatio="none" fill="none">
+        <defs>
+          <linearGradient id="waveColor">
+            <stop stopColor="#4763ff" />
+            <stop offset=".48" stopColor="#e67afc" />
+            <stop offset="1" stopColor="#784aff" />
+          </linearGradient>
+        </defs>
+        <g stroke="url(#waveColor)" strokeWidth=".8">
+          {Array.from({ length: 30 }, (_, i) => (
+            <path
+              key={i}
+              opacity={0.64 - i * 0.016}
+              d={`M0 ${99 + i * 3} C140 ${245 - i * 5},210 ${133 + i * 5},345 ${167 + i * 0.5} S480 ${37 + i * 6},640 ${122 + i * 2}`}
+            />
+          ))}
+        </g>
+      </svg>
+      <img width="1254" height="1254" src="/quantara.png" alt="" />
+    </div>
+  );
+}
 function SignIn({ Modal, onJoin, campaign }) {
   const wallet = useAccount();
   const [choose, setChoose] = useState(false);
@@ -165,7 +190,7 @@ function SignIn({ Modal, onJoin, campaign }) {
       <h1>Join the waitlist</h1>
       <p className="communityIntro">
         {campaign
-          ? "Use a test wallet to register for early access. Complete the X tasks and submit a verified QMS Testnet deposit."
+          ? `Register for early access with your wallet. You’ll need an X account and ${campaign.amount} test QMS plus gas.`
           : "Register your owner wallet for early access to future Quantara releases. Complete tasks on QMS Testnet to move up the leaderboard."}
       </p>
       <div className="joinBlock">
@@ -184,11 +209,14 @@ function SignIn({ Modal, onJoin, campaign }) {
             </button>
           </div>
         )}
-        <p>
-          Sign a free message to continue. Your wallet address, linked treasury
-          and score will be public.
-        </p>
+        {!campaign && (
+          <p>
+            Sign a free message to continue. Your wallet address, linked
+            treasury and score will be public.
+          </p>
+        )}
         <button
+          id="walletStart"
           className="primary"
           onClick={
             !account ? connect : wallet.ready ? join : wallet.switchNetwork
@@ -205,6 +233,11 @@ function SignIn({ Modal, onJoin, campaign }) {
                   ? "Sign to continue"
                   : "Sign and join"}
         </button>
+        {campaign && (
+          <p className="walletHint">
+            Signing in is free. You send the deposit separately.
+          </p>
+        )}
         {(error || wallet.issue) && (
           <p role="alert" className="error">
             {error || wallet.issue}
@@ -316,7 +349,7 @@ function Member({ member, update, Modal }) {
       <h1>You’re on the waitlist</h1>
       <p className="communityIntro">
         {done ? (
-          "All five tasks are complete. You can review each receipt below."
+          "All five tasks are complete. Select a verified task to see its receipt."
         ) : member.treasury ? (
           "Return here after your next testnet transaction to verify it and update your score."
         ) : (
@@ -471,9 +504,11 @@ function Member({ member, update, Modal }) {
 function Waitlist({ Modal }) {
   const { member, setMember, error, reload, campaign } = useMember();
   const showEntry = campaign && (!member || member.pending);
+  const [formVersion, resetForm] = useState(0);
   async function signOut() {
     try {
       await api("logout", {});
+      resetForm((v) => v + 1);
       update(null);
     } catch (e) {
       say(e.message);
@@ -485,8 +520,9 @@ function Waitlist({ Modal }) {
     say(reason || "");
   }
   return (
-    <main className="waitlistGrid">
+    <main className={"waitlistGrid" + (showEntry ? " campaignGrid" : "")}>
       <div className="entryArea">
+        {member !== undefined && <QuantaraArt />}
         {member === undefined ? (
           <>
             <h1>Quantara waitlist</h1>
@@ -509,7 +545,7 @@ function Waitlist({ Modal }) {
         {notice && <p role="alert">{notice}</p>}
       </div>
       {showEntry ? (
-        <EntryForm {...{ campaign, member, api, update }} />
+        <EntryForm key={formVersion} {...{ campaign, member, api, update }} />
       ) : (
         member !== undefined && (
           <section className="taskArea" aria-labelledby="tasksHeading">
@@ -617,95 +653,125 @@ function Leaderboard() {
   return (
     <main className="rankings">
       <div className="boardTitle">
-        <h1>Testnet leaderboard</h1>
-        <a href="#waitlist" className="btn primary">
-          {address ? "My progress" : "Join waitlist"}
-        </a>
+        <div>
+          <h1>Testnet leaderboard</h1>
+          <p className="communityIntro">
+            Each verified treasury task earns one point on QMS Testnet. In a
+            tie, the first wallet to reach the score ranks higher.
+          </p>
+          {view?.rows.length > 0 && (
+            <a href="#waitlist" className="btn primary">
+              {address ? "My progress" : "Join waitlist"}
+            </a>
+          )}
+        </div>
+        <QuantaraArt />
       </div>
-      <p className="communityIntro">
-        Earn one point for each of five verified tasks on QMS Testnet. Ties go
-        to the wallet that reached the score first.
-      </p>
-      <div className="boardMeta">
-        <span role="status">
-          {view
-            ? number(view.total) +
-              (view.total === 1 ? " wallet" : " wallets") +
-              " · " +
-              number(view.verified) +
-              " verified " +
-              (view.verified === 1 ? "task" : "tasks")
-            : busy
-              ? "Loading rankings…"
-              : "Rankings unavailable"}
-        </span>
-        <button
-          onClick={() => refresh((v) => v + 1)}
-          disabled={busy}
-          aria-label="Refresh rankings"
-          title="Refresh rankings"
-        >
-          <RefreshCw />
-        </button>
-      </div>
-      {error && (
-        <p className="error" role="alert">
-          {error} {view && "Showing previous results."}
-        </p>
-      )}
-      {view &&
-        (view.rows.length ? (
-          <table>
-            <thead>
-              <tr>
-                <th scope="col">Rank</th>
-                <th scope="col">Owner wallet</th>
-                <th scope="col">Treasury</th>
-                <th scope="col">Points</th>
-              </tr>
-            </thead>
-            <tbody>
-              {view.rows.map((row) => (
-                <tr
-                  key={row.address}
-                  className={row.address === address ? "myRow" : ""}
-                >
-                  <td>{number(row.rank)}</td>
-                  <th scope="row">
-                    <a
-                      href={explorer + "/address/" + row.address}
-                      target="_blank"
-                      rel="noreferrer"
-                      title={row.address}
-                    >
-                      {short(row.address)}
-                    </a>
-                    {row.address === address && <small>You</small>}
-                  </th>
-                  <td>
-                    {row.treasury ? (
-                      <a href={"#qms/" + row.treasury} title={row.treasury}>
-                        View
-                      </a>
-                    ) : (
-                      "—"
-                    )}
-                  </td>
-                  <td>
-                    {row.score}
-                    <span> / 5</span>
-                  </td>
+      <div className="boardSurface">
+        <div className="boardMeta">
+          <span role="status">
+            {view
+              ? number(view.total) +
+                (view.total === 1 ? " wallet" : " wallets") +
+                " · " +
+                number(view.verified) +
+                " verified " +
+                (view.verified === 1 ? "task" : "tasks")
+              : busy
+                ? "Loading rankings…"
+                : "Rankings unavailable"}
+          </span>
+          <button
+            onClick={() => refresh((v) => v + 1)}
+            disabled={busy}
+            aria-label="Refresh rankings"
+            title="Refresh rankings"
+          >
+            <RefreshCw />
+          </button>
+        </div>
+        {error && (
+          <p className="error" role="alert">
+            {error} {view && "Showing previous results."}
+          </p>
+        )}
+        {view &&
+          (view.rows.length ? (
+            <table>
+              <thead>
+                <tr>
+                  <th scope="col">Rank</th>
+                  <th scope="col">Owner wallet</th>
+                  <th scope="col">Treasury</th>
+                  <th scope="col">Points</th>
                 </tr>
-              ))}
-            </tbody>
-          </table>
-        ) : (
-          <div className="emptyBoard">
-            <h2>No wallets ranked yet</h2>
-            <p>Join the waitlist with your owner wallet to appear here.</p>
-            <a href="#waitlist">See waitlist tasks</a>
-          </div>
-        ))}
+              </thead>
+              <tbody>
+                {view.rows.map((row) => (
+                  <tr
+                    key={row.address}
+                    className={row.address === address ? "myRow" : ""}
+                  >
+                    <td>
+                      <span
+                        className={
+                          "rankPlace" +
+                          (row.rank <= 3 ? " place" + row.rank : "")
+                        }
+                      >
+                        {number(row.rank)}
+                      </span>
+                    </td>
+                    <th scope="row">
+                      <a
+                        href={explorer + "/address/" + row.address}
+                        target="_blank"
+                        rel="noreferrer"
+                        title={row.address}
+                      >
+                        {short(row.address)}
+                      </a>
+                      {row.address === address && <small>You</small>}
+                    </th>
+                    <td>
+                      {row.treasury ? (
+                        <a href={"#qms/" + row.treasury} title={row.treasury}>
+                          View
+                        </a>
+                      ) : (
+                        "—"
+                      )}
+                    </td>
+                    <td>
+                      <span aria-hidden="true" className="scoreTrack">
+                        {tasks.map(([key], i) => (
+                          <i
+                            key={key}
+                            className={i < row.score ? "earned" : ""}
+                          />
+                        ))}
+                      </span>
+                      {row.score}
+                      <span className="maxScore"> / 5</span>
+                    </td>
+                  </tr>
+                ))}
+              </tbody>
+            </table>
+          ) : (
+            <div className="emptyBoard">
+              <Trophy aria-hidden="true" />
+              <h2>No wallets ranked yet</h2>
+              <p>
+                Join the waitlist, then verify up to five treasury tasks to earn
+                points.
+              </p>
+              <a className="btn primary" href="#waitlist">
+                Join waitlist
+              </a>
+            </div>
+          ))}
+      </div>
       {view && view.total > view.pageSize && (
         <div className="paging">
           <button disabled={busy || page === 1} onClick={() => go(page - 1)}>
@@ -730,7 +796,7 @@ export default function Community({ route, Brand, ProjectFooter, Modal }) {
     <div className="community">
       <header>
         <Brand />
-        <div className="communityNav">
+        <div className="communityNav" role="navigation" aria-label="Community">
           <a
             aria-current={route === "waitlist" ? "page" : undefined}
             href="#waitlist"

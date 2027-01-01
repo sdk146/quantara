@@ -1,5 +1,7 @@
 import React, { useState } from "react";
-import { Check, Copy } from "lucide-react";
+import { ArrowUpRight, Check, Copy } from "lucide-react";
+import { replyId, transactionHash } from "./communityCampaign.mjs";
+import { explorer } from "./qms.mjs";
 
 function Address({ value, label }) {
   const [status, show] = useState("");
@@ -12,12 +14,13 @@ function Address({ value, label }) {
     }
   }
   return (
-    <>
+    <div className="addressField">
       <div className="copyAddress">
         <code>{value}</code>
         <button
           type="button"
           onClick={copy}
+          onBlur={() => show("")}
           title={"Copy " + label}
           aria-label={"Copy " + label}
         >
@@ -25,7 +28,7 @@ function Address({ value, label }) {
         </button>
       </div>
       <span role="status">{status}</span>
-    </>
+    </div>
   );
 }
 
@@ -34,8 +37,7 @@ export function EntryWallet({ owner, onExit }) {
     <>
       <h1>Join the waitlist</h1>
       <p className="communityIntro">
-        Complete the steps and submit both links. You can earn leaderboard
-        points after joining.
+        Use this wallet for your reply on X and your testnet deposit.
       </p>
       <div className="joinBlock">
         <div className="walletLine">
@@ -45,25 +47,110 @@ export function EntryWallet({ owner, onExit }) {
           </button>
         </div>
         <Address value={owner} label="wallet address" />
-        <p>
-          Use this address for your X reply and the transfer. Posting it
-          publicly links your X account to this wallet.
-        </p>
         <a href="#leaderboard">View leaderboard</a>
       </div>
     </>
   );
 }
+
+function Outbound({ href, children }) {
+  return (
+    <a href={href} rel="noreferrer" target="_blank">
+      {children}
+      <ArrowUpRight aria-hidden="true" />
+    </a>
+  );
+}
+
+function Confirmation({ name, label, checked, change, disabled }) {
+  return (
+    <label className="confirmTask">
+      <input
+        type="checkbox"
+        name={name}
+        aria-label={"Done. " + label}
+        required
+        checked={checked}
+        onChange={(e) => change(e.target.checked)}
+        disabled={disabled}
+      />
+      <Check aria-hidden="true" />
+      Done
+    </label>
+  );
+}
+
+function ProofField({
+  label,
+  id,
+  value,
+  valid,
+  onChange,
+  placeholder,
+  hint,
+  disabled,
+}) {
+  const [touched, touch] = useState(false);
+  const invalid = touched && !!value && !valid;
+  return (
+    <div className="proofField">
+      <label htmlFor={id}>{label}</label>
+      <input
+        id={id}
+        placeholder={placeholder}
+        value={value}
+        onChange={(e) => onChange(e.target.value)}
+        onBlur={() => touch(true)}
+        type="text"
+        inputMode="url"
+        required
+        maxLength={750}
+        spellCheck={false}
+        autoComplete="off"
+        autoCapitalize="none"
+        aria-invalid={invalid}
+        aria-describedby={invalid ? id + "Error" : undefined}
+        disabled={disabled}
+      />
+      {invalid && (
+        <p className="error" role="alert" id={id + "Error"}>
+          {hint}
+        </p>
+      )}
+    </div>
+  );
+}
+
+function Step({ number, ready, children, action }) {
+  return (
+    <div className="stepTitle">
+      <span
+        className={"stepMark" + (ready ? " filled" : "")}
+        aria-hidden="true"
+      >
+        {ready ? <Check /> : number}
+      </span>
+      <h3>{children}</h3>
+      {action}
+    </div>
+  );
+}
+
 export function EntryForm({ campaign, member, api, update }) {
   const [busy, wait] = useState(false),
     [error, report] = useState("");
   const owner = member?.address;
   const [reply, replyTo] = useState(""),
-    [transaction, setTx] = useState("");
+    [transaction, setTx] = useState(""),
+    [follow, setFollow] = useState(false),
+    [shared, setShared] = useState(false);
+  const replyReady = !!replyId(reply, campaign.post);
+  const transferReady = !!transactionHash(transaction);
+  const fields = [follow, shared, replyReady, transferReady];
+  const count = fields.filter(Boolean).length;
   async function submit(event) {
     event.preventDefault();
-    if (busy || !owner) return;
-    const form = new FormData(event.currentTarget);
+    if (busy || !owner || count !== fields.length) return;
     wait(true);
     report("");
     try {
@@ -71,9 +158,9 @@ export function EntryForm({ campaign, member, api, update }) {
         owner,
         reply,
         transaction,
-        follow: form.has("follow"),
-        like: form.has("likeAndRepost"),
-        repost: form.has("likeAndRepost"),
+        follow,
+        like: shared,
+        repost: shared,
       });
       update(result.member);
       window.scrollTo(0, 0);
@@ -86,134 +173,144 @@ export function EntryForm({ campaign, member, api, update }) {
   }
   return (
     <section className="taskArea entryTasks" aria-labelledby="entryHeading">
-      <h2 id="entryHeading">Waitlist tasks</h2>
-      <p>We verify the deposit on QMS Testnet. X actions are self-reported.</p>
-      <form onSubmit={submit}>
+      <div className="taskHeading">
+        <h2 id="entryHeading">Waitlist tasks</h2>
+        <span role="status" aria-atomic="true">
+          {count} of {fields.length} ready
+        </span>
+      </div>
+      <div className="taskMeter" aria-hidden="true">
+        {fields.map((_, i) => (
+          <i key={i} className={i < count ? "earned" : ""} />
+        ))}
+      </div>
+      <form onSubmit={submit} onChange={() => report("")}>
         <ol>
           <li>
-            <span className="stepMark" aria-hidden="true">
-              1
-            </span>
-            <div>
-              <h3>
-                <a
-                  href="https://x.com/usequantara"
-                  rel="noreferrer"
-                  target="_blank"
-                >
-                  Follow @usequantara
-                </a>
-              </h3>
-              <label className="confirmTask">
-                <input type="checkbox" name="follow" required />I follow
-                Quantara on X.
-              </label>
-            </div>
+            <Step
+              number={1}
+              ready={follow}
+              action={
+                <Confirmation
+                  name="follow"
+                  label="I follow Quantara on X."
+                  checked={follow}
+                  change={setFollow}
+                  disabled={busy}
+                />
+              }
+            >
+              <Outbound href="https://x.com/usequantara">
+                Follow @usequantara
+              </Outbound>
+            </Step>
           </li>
           <li>
-            <span className="stepMark" aria-hidden="true">
-              2
-            </span>
-            <div>
-              <h3>
-                <a href={campaign.post} rel="noreferrer" target="_blank">
-                  Like and repost the announcement
-                </a>
-              </h3>
-              <label className="confirmTask">
-                <input type="checkbox" name="likeAndRepost" required />I liked
-                and reposted it.
-              </label>
-            </div>
+            <Step
+              number={2}
+              ready={shared}
+              action={
+                <Confirmation
+                  name="likeAndRepost"
+                  label="I liked and reposted it."
+                  checked={shared}
+                  change={setShared}
+                  disabled={busy}
+                />
+              }
+            >
+              <Outbound href={campaign.post}>Like and repost on X</Outbound>
+            </Step>
           </li>
           <li>
-            <span className="stepMark" aria-hidden="true">
-              3
-            </span>
-            <div>
-              <h3>
-                <a href={campaign.post} rel="noreferrer" target="_blank">
-                  Reply with your wallet address
-                </a>
-              </h3>
+            <Step number={3} ready={replyReady}>
+              <Outbound href={campaign.post}>
+                Reply with your wallet address
+              </Outbound>
+            </Step>
+            <div className="stepBody">
               <p>
-                Post your public test wallet address only. Never share a private
-                key or recovery phrase.
+                Your reply links your wallet to your X profile. Post only your
+                public test address.
               </p>
-              <label htmlFor="xReply">Link to your reply</label>
-              <input
+              <ProofField
                 id="xReply"
+                label="Link to your reply"
                 placeholder="https://x.com/…/status/…"
                 value={reply}
-                onChange={(e) => replyTo(e.target.value)}
-                type="url"
-                required
-                maxLength={750}
-                spellCheck={false}
-                autoComplete="off"
+                onChange={replyTo}
+                valid={replyReady}
                 disabled={busy}
+                hint="Paste the X link to your own reply. The announcement link won’t work."
               />
             </div>
           </li>
           <li>
-            <span className="stepMark" aria-hidden="true">
-              4
-            </span>
-            <div>
-              <h3>Send {campaign.amount} test QMS</h3>
-              <p>
-                Get funds from the{" "}
-                <a
-                  href="https://faucet.testnet.qms.finance/"
-                  target="_blank"
-                  rel="noreferrer"
-                >
+            <Step
+              number={4}
+              ready={transferReady}
+              action={
+                <Outbound href="https://faucet.testnet.qms.finance/">
                   QMS faucet
-                </a>
-                . From the wallet you signed in with, send exactly{" "}
-                {campaign.amount} test QMS to the Quantara treasury on chain
-                19480. Leave enough for gas.
-              </p>
-              <Address value={campaign.treasury} label="treasury address" />
-              <a
-                href={"https://testnet.qmsscan.io/address/" + campaign.treasury}
-                target="_blank"
-                rel="noreferrer"
-              >
-                Check recipient on QMSScan
-              </a>
+                </Outbound>
+              }
+            >
+              Send {campaign.amount} test QMS
+            </Step>
+            <div className="stepBody">
               <p>
-                Use test funds only. The treasury owner controls the deposit. If
-                the receipt is pending, retry the same link.
+                Send exactly {campaign.amount} QMS from your signed wallet on
+                QMS Testnet (19480). Use faucet funds only and leave enough for
+                gas.
               </p>
-              <label htmlFor="entryTx">QMSScan transaction link or hash</label>
-              <input
+              <div className="recipient">
+                <Outbound href={explorer + "/address/" + campaign.treasury}>
+                  Quantara treasury
+                </Outbound>
+                <Address value={campaign.treasury} label="treasury address" />
+              </div>
+              <p>The treasury owner controls the deposit.</p>
+              <ProofField
                 id="entryTx"
+                label="QMSScan transaction link or hash"
                 placeholder="https://testnet.qmsscan.io/tx/…"
                 value={transaction}
-                onChange={(e) => setTx(e.target.value)}
-                required
-                maxLength={750}
-                spellCheck={false}
-                autoComplete="off"
+                onChange={setTx}
+                valid={transferReady}
                 disabled={busy}
+                hint="Paste the QMSScan testnet link or the full transaction hash starting with 0x."
               />
             </div>
           </li>
         </ol>
+        <p className="taskNote">
+          You confirm the X tasks. We verify the deposit on QMS and save your
+          reply ID and transaction hash. Your wallet, linked treasury and score
+          appear on the leaderboard.
+        </p>
         {error && (
           <p role="alert" className="error">
             {error}
           </p>
         )}
-        <button className="primary" type="submit" disabled={busy || !owner}>
+        <button
+          className="primary"
+          type="submit"
+          disabled={busy || !owner || count !== fields.length}
+        >
           {busy ? "Verifying deposit…" : "Submit"}
         </button>
-        <p className="taskNote">
-          {!owner && "Connect and sign with your wallet to submit. "}We save
-          your reply ID and transfer hash with your entry. Your wallet, linked
-          treasury and score appear on the leaderboard.
-        </p>
+        {!owner && (
+          <p className="signReminder">
+            <button
+              type="button"
+              className="textAction"
+              onClick={() => document.getElementById("walletStart")?.focus()}
+            >
+              Connect and sign to submit
+            </button>
+          </p>
+        )}
       </form>
     </section>
   );
