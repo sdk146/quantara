@@ -1,6 +1,7 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">
-  <url>
-    <loc>https://usequantara.com/</loc>
-  </url>
+  <url><loc>https://usequantara.com/</loc></url>
+  <url><loc>https://usequantara.com/waitlist</loc></url>
+  <url><loc>https://usequantara.com/leaderboard</loc></url>
+  <url><loc>https://usequantara.com/docs</loc></url>
 </urlset>
