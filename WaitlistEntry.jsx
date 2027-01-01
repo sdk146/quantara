@@ -32,6 +32,99 @@ function Address({ value, label }) {
   );
 }
 
+export function WalletField({
+  raw,
+  owner,
+  connected,
+  edit,
+  api,
+  showRank,
+  children,
+  busy,
+  wait,
+  pending,
+}) {
+  const [touched, touch] = useState(false);
+  const [message, tell] = useState(null);
+  const [checking, check] = useState(false);
+  const invalid = touched && raw && !owner;
+  async function lookup(event) {
+    event.preventDefault();
+    if (!owner || busy || pending) return;
+    check(true);
+    wait(true);
+    tell(null);
+    try {
+      const { registration } = await api("rank", { address: owner });
+      if (registration) showRank(registration);
+      else
+        tell({
+          owner,
+          text: "This address isn’t registered yet. Complete the four tasks and submit.",
+        });
+    } catch (e) {
+      tell({ owner, text: e.message, error: true });
+    } finally {
+      wait(false);
+      check(false);
+    }
+  }
+  return (
+    <div className="joinBlock walletField">
+      <form onSubmit={lookup}>
+        <div className="walletLine">
+          {connected ? (
+            <strong>Wallet address</strong>
+          ) : (
+            <label htmlFor="walletAddress">Wallet address</label>
+          )}
+          <button
+            type="submit"
+            className="textAction"
+            disabled={!owner || busy || pending}
+          >
+            {checking ? "Checking…" : "Check status"}
+          </button>
+        </div>
+        {connected ? (
+          <Address value={raw} label="wallet address" />
+        ) : (
+          <input
+            id="walletAddress"
+            value={raw}
+            onChange={(event) => {
+              edit(event.target.value);
+              tell(null);
+            }}
+            onBlur={() => touch(true)}
+            placeholder="Paste your public 0x address"
+            spellCheck={false}
+            autoComplete="off"
+            autoCapitalize="none"
+            disabled={busy || pending}
+            aria-invalid={!!invalid}
+            aria-describedby={invalid ? "walletError" : undefined}
+          />
+        )}
+        {invalid && (
+          <p className="error" id="walletError" role="alert">
+            Enter a valid, nonzero wallet address. Check the letter case.
+          </p>
+        )}
+        {message?.owner === owner && (
+          <p role="status" className={message.error ? "error" : ""}>
+            {message.text}
+          </p>
+        )}
+      </form>
+      <div className="walletOptions">
+        {children}
+        <a href="#leaderboard">View leaderboard</a>
+      </div>
+    </div>
+  );
+}
+
 export function EntryWallet({ owner, onExit }) {
   return (
     <>
@@ -136,10 +229,18 @@ function Step({ number, ready, children, action }) {
   );
 }
 
-export function EntryForm({ campaign, member, api, update }) {
-  const [busy, wait] = useState(false),
-    [error, report] = useState("");
-  const owner = member?.address;
+export function EntryForm({
+  campaign,
+  member,
+  api,
+  update,
+  showRank,
+  owner,
+  busy,
+  wait,
+}) {
+  const [error, report] = useState(null);
+  const [submitting, submitStarted] = useState(false);
   const [reply, replyTo] = useState(""),
     [transaction, setTx] = useState(""),
     [follow, setFollow] = useState(false),
@@ -152,9 +253,10 @@ export function EntryForm({ campaign, member, api, update }) {
     event.preventDefault();
     if (busy || !owner || count !== fields.length) return;
     wait(true);
-    report("");
+    submitStarted(true);
+    report(null);
     try {
-      const result = await api("submit", {
+      const result = await api(member?.pending ? "submit" : "register", {
         owner,
         reply,
         transaction,
@@ -162,13 +264,21 @@ export function EntryForm({ campaign, member, api, update }) {
         like: shared,
         repost: shared,
       });
-      update(result.member);
-      window.scrollTo(0, 0);
+      if (result.registration) showRank(result.registration);
+      else {
+        update(result.member);
+        window.scrollTo(0, 0);
+      }
     } catch (e) {
-      if (e.status === 401) update(null, e.message);
-      else report(e.message);
+      if (e.status === 401)
+        update(
+          null,
+          "Your session expired. Paste the sending wallet address to submit.",
+        );
+      else report({ owner, text: e.message });
     } finally {
       wait(false);
+      submitStarted(false);
     }
   }
   return (
@@ -184,7 +294,7 @@ export function EntryForm({ campaign, member, api, update }) {
           <i key={i} className={i < count ? "earned" : ""} />
         ))}
       </div>
-      <form onSubmit={submit} onChange={() => report("")}>
+      <form onSubmit={submit} onChange={() => report(null)}>
         <ol>
           <li>
             <Step
@@ -259,9 +369,8 @@ export function EntryForm({ campaign, member, api, update }) {
             </Step>
             <div className="stepBody">
               <p>
-                Send exactly {campaign.amount} QMS from your signed wallet on
-                QMS Testnet (19480). Use faucet funds only and leave enough for
-                gas.
+                Use the same wallet on QMS Testnet (19480). Send exactly{" "}
+                {campaign.amount} test QMS and keep enough faucet funds for gas.
               </p>
               <div className="recipient">
                 <Outbound href={explorer + "/address/" + campaign.treasury}>
@@ -288,9 +397,9 @@ export function EntryForm({ campaign, member, api, update }) {
           reply ID and transaction hash. Your wallet, linked treasury and score
           appear on the leaderboard.
         </p>
-        {error && (
+        {error?.owner === owner && (
           <p role="alert" className="error">
-            {error}
+            {error.text}
           </p>
         )}
         <button
@@ -298,16 +407,16 @@ export function EntryForm({ campaign, member, api, update }) {
           type="submit"
           disabled={busy || !owner || count !== fields.length}
         >
-          {busy ? "Verifying deposit…" : "Submit"}
+          {submitting ? "Verifying deposit…" : "Submit"}
         </button>
         {!owner && (
-          <p className="signReminder">
+          <p className="addressReminder">
             <button
               type="button"
               className="textAction"
-              onClick={() => document.getElementById("walletStart")?.focus()}
+              onClick={() => document.getElementById("walletAddress")?.focus()}
             >
-              Connect and sign to submit
+              Enter your wallet address to submit
             </button>
           </p>
         )}

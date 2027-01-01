@@ -1,11 +1,18 @@
-import React, { useEffect, useState } from "react";
-import { Check, ArrowUpRight, RefreshCw, Trophy } from "lucide-react";
+import React, { useEffect, useRef, useState } from "react";
+import {
+  Check,
+  ArrowUpRight,
+  RefreshCw,
+  Trophy,
+  Pause,
+  Play,
+} from "lucide-react";
 import { stringToHex } from "viem";
 import { parseSiweMessage } from "viem/siwe";
 import { qms, getSession, walletError } from "./wallet.mjs";
 import { useAccount } from "./useQms.js";
 import { short, explorer, addressOf, Issue } from "./qms.mjs";
-import { EntryForm, EntryWallet } from "./WaitlistEntry.jsx";
+import { EntryForm, EntryWallet, WalletField } from "./WaitlistEntry.jsx";
 import "./community.css";
 
 const tasks = [
@@ -102,9 +109,50 @@ function useMember() {
   };
 }
 function QuantaraArt() {
+  const art = useRef(null);
+  const [paused, pause] = useState(false);
+  useEffect(() => {
+    const el = art.current;
+    const motion = window.matchMedia("(prefers-reduced-motion: no-preference)");
+    let visible = false;
+    function follow(event) {
+      if (event.pointerType !== "mouse") return;
+      const x = event.clientX / window.innerWidth - 0.5;
+      const y = event.clientY / window.innerHeight - 0.5;
+      el.style.setProperty("--qx", x * 5 + "%");
+      el.style.setProperty("--qy", y * 2 + "%");
+    }
+    function sync() {
+      const run = visible && !document.hidden && !paused && motion.matches;
+      el.classList.toggle("moving", run);
+      if (run)
+        window.addEventListener("pointermove", follow, { passive: true });
+      else window.removeEventListener("pointermove", follow);
+    }
+    const observer = new IntersectionObserver(([entry]) => {
+      visible = entry.isIntersecting;
+      sync();
+    });
+    observer.observe(el);
+    motion.addEventListener("change", sync);
+    document.addEventListener("visibilitychange", sync);
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("pointermove", follow);
+      motion.removeEventListener("change", sync);
+      document.removeEventListener("visibilitychange", sync);
+      el.classList.remove("moving");
+    };
+  }, [paused]);
+  const label = paused ? "Play artwork animation" : "Pause artwork animation";
   return (
-    <div className="quantaraArt" aria-hidden="true">
-      <svg viewBox="0 0 640 220" preserveAspectRatio="none" fill="none">
+    <div className="quantaraArt" ref={art}>
+      <svg
+        aria-hidden="true"
+        viewBox="0 0 640 220"
+        preserveAspectRatio="none"
+        fill="none"
+      >
         <defs>
           <linearGradient id="waveColor">
             <stop stopColor="#4763ff" />
@@ -123,11 +171,19 @@ function QuantaraArt() {
         </g>
       </svg>
       <img width="1254" height="1254" src="/quantara.png" alt="" />
+      <button
+        className="motionToggle"
+        aria-label={label}
+        title={label}
+        onClick={() => pause((p) => !p)}
+      >
+        {paused ? <Play /> : <Pause />}
+      </button>
     </div>
   );
 }
-function SignIn({ Modal, onJoin, campaign }) {
-  const wallet = useAccount();
+function WalletControl({ Modal, onJoin, wallet, mode, registered, disabled }) {
+  const autofill = mode === "autofill";
   const [choose, setChoose] = useState(false);
   const [signing, setSigning] = useState(false);
   const [error, setError] = useState("");
@@ -185,66 +241,57 @@ function SignIn({ Modal, onJoin, campaign }) {
       setSigning(false);
     }
   }
+  const wrongWallet = registered && account && registered !== account;
   return (
     <>
-      <h1>Join the waitlist</h1>
-      <p className="communityIntro">
-        {campaign
-          ? `Register for early access with your wallet. You’ll need an X account and ${campaign.amount} test QMS plus gas.`
-          : "Register your owner wallet for early access to future Quantara releases. Complete tasks on QMS Testnet to move up the leaderboard."}
-      </p>
-      <div className="joinBlock">
-        {account && (
-          <div className="walletLine">
-            <span title={account}>{short(account)}</span>
-            <button
-              className="textAction"
-              disabled={signing || waiting}
-              onClick={() => {
-                setError("");
-                wallet.disconnect();
-              }}
-            >
-              Disconnect
-            </button>
-          </div>
-        )}
-        {!campaign && (
-          <p>
-            Sign a free message to continue. Your wallet address, linked
-            treasury and score will be public.
-          </p>
-        )}
+      {account && (
+        <div className="walletLine">
+          <span title={account}>{short(account)}</span>
+          <button
+            type="button"
+            className="textAction"
+            disabled={disabled || signing || waiting}
+            onClick={() => {
+              setError("");
+              wallet.disconnect();
+            }}
+          >
+            {autofill ? "Enter manually" : "Disconnect"}
+          </button>
+        </div>
+      )}
+      {wrongWallet && (
+        <p role="alert" className="error">
+          Switch to {short(registered)} to manage this entry.
+        </p>
+      )}
+      {(!account || !autofill) && !wrongWallet && (
         <button
-          id="walletStart"
-          className="primary"
+          type="button"
+          className={autofill ? "fillWallet" : "primary"}
           onClick={
             !account ? connect : wallet.ready ? join : wallet.switchNetwork
           }
-          disabled={waiting || signing}
+          disabled={disabled || waiting || signing}
         >
           {waiting || signing
             ? "Check your wallet…"
             : !account
-              ? "Connect wallet"
+              ? registered
+                ? "Connect to manage"
+                : "Connect wallet"
               : !wallet.ready
                 ? "Switch to QMS Testnet"
-                : campaign
-                  ? "Sign to continue"
+                : registered
+                  ? "Sign to manage"
                   : "Sign and join"}
         </button>
-        {campaign && (
-          <p className="walletHint">
-            Signing in is free. You send the deposit separately.
-          </p>
-        )}
-        {(error || wallet.issue) && (
-          <p role="alert" className="error">
-            {error || wallet.issue}
-          </p>
-        )}
-        <a href="#leaderboard">View leaderboard</a>
-      </div>
+      )}
+      {(error || wallet.issue) && (
+        <p role="alert" className="error">
+          {error || wallet.issue}
+        </p>
+      )}
       {choose && (
         <Modal title="Connect wallet" close={() => setChoose(false)}>
           {options.length ? (
@@ -263,8 +310,9 @@ function SignIn({ Modal, onJoin, campaign }) {
           ) : (
             <>
               <p>
-                No wallet detected. Open Quantara in an EVM wallet browser or
-                install a browser wallet, then reload.
+                {autofill
+                  ? "No wallet detected. Close this window and paste your public address instead."
+                  : "No wallet detected. Open Quantara in an EVM wallet browser or install a browser wallet, then reload."}
               </p>
               <a
                 className="btn"
@@ -276,9 +324,11 @@ function SignIn({ Modal, onJoin, campaign }) {
               </a>
               <button
                 className="providerChoice"
-                onClick={() => location.reload()}
+                onClick={
+                  autofill ? () => setChoose(false) : () => location.reload()
+                }
               >
-                Reload
+                {autofill ? "Enter address manually" : "Reload"}
               </button>
             </>
           )}
@@ -503,7 +553,27 @@ function Member({ member, update, Modal }) {
 }
 function Waitlist({ Modal }) {
   const { member, setMember, error, reload, campaign } = useMember();
-  const showEntry = campaign && (!member || member.pending);
+  const wallet = useAccount();
+  const [typed, setTyped] = useState("");
+  const [registration, setRegistration] = useState(null);
+  const [busy, wait] = useState(false);
+  const showEntry = campaign && !registration && (!member || member.pending);
+  const raw = member?.address || wallet.account || typed;
+  let owner = "";
+  try {
+    owner = addressOf(raw);
+  } catch {}
+  function showRank(result) {
+    setRegistration(result);
+    say("");
+    window.scrollTo(0, 0);
+  }
+  function startOver() {
+    wallet.disconnect();
+    setTyped("");
+    setRegistration(null);
+    say("");
+  }
   const [formVersion, resetForm] = useState(0);
   async function signOut() {
     try {
@@ -516,6 +586,11 @@ function Waitlist({ Modal }) {
   }
   const [notice, say] = useState("");
   function update(next, reason) {
+    setRegistration(null);
+    if (next || !reason) {
+      wallet.disconnect();
+      setTyped("");
+    }
     setMember(next);
     say(reason || "");
   }
@@ -539,23 +614,99 @@ function Waitlist({ Modal }) {
           <EntryWallet owner={member.address} onExit={signOut} />
         ) : member ? (
           <Member {...{ Modal, member, update }} />
+        ) : registration ? (
+          <>
+            <h1 aria-live="polite">You’re on the waitlist</h1>
+            <p className="communityIntro">
+              Your wallet is ranked on the public leaderboard.
+            </p>
+            <div className="joinBlock registrationDetails">
+              <div className="walletLine">
+                <a
+                  href={explorer + "/address/" + registration.address}
+                  title={registration.address}
+                  target="_blank"
+                  rel="noreferrer"
+                >
+                  {short(registration.address)}
+                </a>
+                <a href="#leaderboard">Rank #{number(registration.rank)}</a>
+              </div>
+              <p>
+                Only the wallet owner can link a treasury, verify tasks or leave
+                the waitlist. Sign in to manage this entry.
+              </p>
+              <WalletControl
+                {...{ Modal, wallet }}
+                onJoin={update}
+                registered={registration.address}
+              />
+              <button className="textAction" onClick={startOver}>
+                Use another address
+              </button>
+            </div>
+          </>
+        ) : campaign ? (
+          <>
+            <h1>Join the waitlist</h1>
+            <p className="communityIntro">
+              You’ll need an X account and {campaign.amount} test QMS plus gas.
+              No sign-in required.
+            </p>
+            <WalletField
+              {...{ api, owner, raw, showRank, busy, wait }}
+              edit={setTyped}
+              connected={!!wallet.account}
+              pending={wallet.waiting}
+            >
+              <WalletControl
+                {...{ Modal, wallet }}
+                mode="autofill"
+                disabled={busy}
+              />
+            </WalletField>
+          </>
         ) : (
-          <SignIn Modal={Modal} campaign={campaign} onJoin={update} />
+          <>
+            <h1>Join the waitlist</h1>
+            <p className="communityIntro">
+              Register your owner wallet for early access to future Quantara
+              releases. Complete tasks on QMS Testnet to move up the
+              leaderboard.
+            </p>
+            <div className="joinBlock">
+              <p>
+                Sign a free message to continue. Your wallet address, linked
+                treasury and score will be public.
+              </p>
+              <WalletControl {...{ Modal, wallet }} onJoin={update} />
+              <a href="#leaderboard">View leaderboard</a>
+            </div>
+          </>
         )}
         {notice && <p role="alert">{notice}</p>}
       </div>
       {showEntry ? (
-        <EntryForm key={formVersion} {...{ campaign, member, api, update }} />
+        <EntryForm
+          key={formVersion}
+          {...{ campaign, member, api, update, showRank, busy, wait }}
+          owner={wallet.waiting ? "" : owner}
+        />
       ) : (
         member !== undefined && (
           <section className="taskArea" aria-labelledby="tasksHeading">
             <div className="taskHeading">
               <h2 id="tasksHeading">Testnet tasks</h2>
-              <span>{member?.score || 0} of 5</span>
+              <span>{(member ?? registration)?.score || 0} of 5</span>
             </div>
             <div className="taskMeter" aria-hidden="true">
-              {tasks.map(([key]) => (
-                <i key={key} className={member?.proofs[key] ? "earned" : ""} />
+              {tasks.map(([key], i) => (
+                <i
+                  key={key}
+                  className={
+                    i < ((member ?? registration)?.score || 0) ? "earned" : ""
+                  }
+                />
               ))}
             </div>
             <p>
@@ -590,9 +741,15 @@ function Waitlist({ Modal }) {
             <div className="taskLinks">
               <a
                 className="btn"
-                href={member?.treasury ? "#qms/" + member.treasury : "#qms"}
+                href={
+                  (member ?? registration)?.treasury
+                    ? "#qms/" + (member ?? registration).treasury
+                    : "#qms"
+                }
               >
-                {member?.treasury ? "Open treasury" : "Start on testnet"}
+                {(member ?? registration)?.treasury
+                  ? "Open treasury"
+                  : "Start on testnet"}
               </a>
               <a href="#docs/setup">Setup guide</a>
               <a

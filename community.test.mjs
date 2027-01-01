@@ -466,3 +466,150 @@ test("a pending transfer can be checked again and each reply and transfer counts
   await app.request("submit", { cookie: second.cookie, body: next });
   assert.equal((await app.board()).total, 2);
 });
+
+test("manual registration verifies the pasted sender and only returns public rank data", async (t) => {
+  const owner = wallet(),
+    campaign = campaignConfig();
+  const treasury = wallet().address;
+  const calls = [];
+  const app = await start(t, {
+    campaign,
+    transfer: async (args) => {
+      calls.push(args);
+      return confirmed(args);
+    },
+    scan: async () => ({
+      nextBlock: 11,
+      finalizedBlock: 10,
+      proofs: { fund: hash(2) },
+    }),
+  });
+  const address = owner.address.toLowerCase();
+  const rank = () => app.request("rank", { body: { address } });
+  assert.deepEqual((await rank()).data, { registration: null });
+  const body = { ...submission(owner), owner: " " + address + " " };
+  const result = await app.request("register", { body });
+  assert.equal(result.setCookie, null);
+  assert.deepEqual(calls, [
+    {
+      owner: owner.address,
+      amount: campaign.amount,
+      treasury: campaign.treasury,
+      hash: hash(1),
+    },
+  ]);
+  assert.deepEqual(result.data, {
+    registration: { address: owner.address, score: 0, treasury: null, rank: 1 },
+  });
+  assert.deepEqual((await rank()).data, result.data);
+  assert.equal(await app.me(), null);
+  for (const path of ["verify", "leave", "submit"]) {
+    await app.request(path, { body: { ...body, treasury }, status: 401 });
+  }
+  const again = await app.request("register", { body, status: 409 });
+  assert.match(again.data.error, /already on the waitlist/i);
+  assert.equal(calls.length, 1);
+  const { cookie, member } = await app.signIn(owner);
+  assert.deepEqual(member.entry, { hash: hash(1), block: 1234 });
+  await app.verify(cookie, treasury);
+  const lookup = await rank();
+  assert.equal(lookup.setCookie, null);
+  assert.deepEqual(lookup.data.registration, (await app.board()).rows[0]);
+  assert.equal(lookup.data.registration.score, 1);
+  await app.request("leave", { cookie, body: { owner: owner.address } });
+  assert.deepEqual((await rank()).data, { registration: null });
+});
+
+test("manual entries require an active campaign, same-origin requests and a matching finalized receipt", async (t) => {
+  const owner = wallet();
+  const valid = submission(owner);
+  const inactive = await start(t);
+  await inactive.request("register", { body: valid, status: 409 });
+  const campaign = campaignConfig();
+  let finalized = false;
+  const app = await start(t, {
+    campaign,
+    transfer: async (args) => {
+      if (args.owner !== owner.address) throw new ProofError("Wrong sender.");
+      if (!finalized) throw new ProofError("Waiting for finality.");
+      return confirmed(args);
+    },
+  });
+  for (const path of ["register", "rank"]) {
+    await app.request(path, {
+      body: { ...valid, address: owner.address },
+      source: "https://example.org",
+      status: 403,
+    });
+    await app.request(path, { status: 404 });
+    for (const address of [undefined, "invalid", "0x" + "0".repeat(40)]) {
+      await app.request(path, {
+        body: { ...valid, address, owner: address },
+        status: 400,
+      });
+    }
+  }
+  for (const change of [
+    { follow: false },
+    { repost: false },
+    { like: false },
+    { reply: campaign.post },
+    { transaction: "bad link" },
+  ]) {
+    await app.request("register", {
+      body: { ...valid, ...change },
+      status: 400,
+    });
+  }
+  await app.request("register", {
+    body: { ...valid, owner: wallet().address },
+    status: 422,
+  });
+  await app.request("register", { body: valid, status: 422 });
+  assert.equal((await app.board()).total, 0);
+  finalized = true;
+  await app.request("register", { body: valid });
+  assert.equal((await app.board()).total, 1);
+});
+
+test("signed and manual submissions share duplicate checks without changing the signed session", async (t) => {
+  const app = await start(t, {
+    campaign: campaignConfig(),
+    transfer: confirmed,
+  });
+  const alice = wallet(),
+    bob = wallet();
+  const original = submission(alice);
+  const next = submission(bob, 2);
+  const { cookie } = await app.signIn(alice);
+  await app.request("submit", { cookie, body: original });
+  for (const change of [
+    { reply: original.reply },
+    { transaction: original.transaction },
+  ]) {
+    await app.request("register", {
+      cookie,
+      body: { ...next, ...change },
+      status: 409,
+    });
+  }
+  const result = await app.request("register", { cookie, body: next });
+  assert.equal(result.setCookie, null);
+  assert.equal(result.data.registration.rank, 2);
+  assert.equal((await app.me(cookie)).address, alice.address);
+  await app.request("leave", {
+    cookie,
+    body: { owner: bob.address },
+    status: 409,
+  });
+  assert.equal((await app.board()).total, 2);
+});
+
+test("public rank queries are rate limited separately from sign-in", async (t) => {
+  const app = await start(t, { campaign: campaignConfig() });
+  const owner = wallet();
+  const body = { address: owner.address };
+  for (let i = 0; i < 60; i++) await app.request("rank", { body });
+  await app.request("rank", { body, status: 429 });
+  assert.equal((await app.signIn(owner)).member.pending, true);
+});

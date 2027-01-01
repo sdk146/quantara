@@ -93,7 +93,7 @@ async function confirm(client, { sender, recipient, value, hash }) {
     receipt.from?.toLowerCase() !== sender.toLowerCase()
   )
     throw new ProofError(
-      "This transfer was sent from a different wallet. Connect the sending wallet.",
+      "This transfer was sent from a different wallet. Use the sending wallet’s address.",
     );
   if (
     tx.to?.toLowerCase() !== recipient.toLowerCase() ||
@@ -137,7 +137,7 @@ async function confirm(client, { sender, recipient, value, hash }) {
   return { hash, block: Number(blockNumber) };
 }
 
-// The caller supplies the authenticated wallet and server-defined task parameters.
+// The caller supplies the expected sending address and server-defined task parameters.
 export async function verifyTransfer({
   owner,
   treasury,

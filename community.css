@@ -439,14 +439,16 @@
   place-items: center;
   background: radial-gradient(ellipse closest-side, #6129cb4d, transparent);
 }
-.quantaraArt img {
+.quantaraArt img,
+.quantaraArt::before {
   position: absolute;
   height: 112%;
   width: auto;
   mix-blend-mode: screen;
-  mask-image: radial-gradient(ellipse, #000 49%, transparent 71%);
+  mask-image: radial-gradient(ellipse, #000 49%, transparent 71%), var(--edge);
+  mask-composite: intersect;
 }
-.quantaraArt svg {
+.quantaraArt > svg {
   position: absolute;
   width: 100%;
   height: 100%;
@@ -456,6 +458,76 @@
     black 25% 75%,
     transparent
   );
+}
+/* The gap between the floating Q and its base is at 74% of the artwork. */
+.quantaraArt::before {
+  content: "";
+  aspect-ratio: 1;
+  background: url("/quantara.png") center / contain no-repeat;
+  --edge: linear-gradient(transparent 72.6%, #000 75.6%);
+  clip-path: inset(72.6% 0 0);
+}
+.quantaraArt img {
+  --edge: linear-gradient(#000 72.6%, transparent 75.6%);
+  clip-path: inset(0 0 24.4%);
+}
+.community .motionToggle {
+  display: none;
+  pointer-events: auto;
+  position: absolute;
+  bottom: 0;
+  right: 0;
+  width: 44px;
+  background: transparent;
+  border: 0;
+  color: var(--muted);
+}
+.motionToggle svg {
+  width: 15px;
+  height: 15px;
+  mask-image: none;
+}
+.community .motionToggle:hover {
+  color: white;
+  background-color: #352557;
+}
+@media (prefers-reduced-motion: no-preference) {
+  .community .motionToggle {
+    display: flex;
+  }
+  .quantaraArt img {
+    animation: qHover 4.8s ease-in-out infinite paused;
+    translate: var(--qx, 0%) var(--qy, 0%);
+    transition: translate 0.48s ease-out;
+  }
+  .quantaraArt > svg {
+    animation: waveDrift 7.2s ease-in-out infinite alternate paused;
+    translate: calc(-1 * var(--qx, 0%)) calc(-2 * var(--qy, 0%));
+    transition: translate 0.65s ease-out;
+  }
+  .quantaraArt.moving > :is(svg, img) {
+    animation-play-state: running;
+  }
+  .quantaraArt:not(.moving) > :is(svg, img) {
+    transition: none;
+  }
+}
+@keyframes qHover {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-4.5%);
+  }
+}
+@keyframes waveDrift {
+  from {
+    transform: translateY(-4%) scaleY(0.94);
+  }
+  to {
+    transform: translateY(4%) scaleY(1.06);
+  }
 }
 .community {
   overflow-x: clip;
@@ -497,10 +569,84 @@
 .campaignGrid .joinBlock .walletLine {
   margin: 0 0 8px;
 }
-.campaignGrid .joinBlock p.walletHint {
-  color: var(--muted);
-  font-size: 0.87rem;
+.campaignGrid .joinBlock.walletField {
   margin-top: 12px;
+  text-align: left;
+}
+.walletField form {
+  margin: 0;
+}
+.community .walletField .walletLine {
+  margin: 0;
+}
+.walletField .walletLine label,
+.walletField form .textAction {
+  margin: 0;
+  width: auto;
+}
+.walletField .walletLine label {
+  font-weight: 580;
+}
+.walletField .textAction {
+  color: var(--violet);
+}
+.walletField form input {
+  margin: 0;
+  background: #100e29;
+}
+.walletField input[aria-invalid="true"] {
+  border-color: #ed97a6;
+}
+.walletField form p {
+  font-size: 0.88rem;
+}
+.walletOptions {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 4px 12px;
+  margin-top: 14px;
+}
+.walletOptions .walletLine,
+.walletOptions .error {
+  width: 100%;
+}
+.walletOptions .fillWallet {
+  min-height: 44px;
+  padding-inline: 18px;
+  color: #ede7ff;
+  background: #21183f;
+  border-color: #544076;
+}
+.walletOptions .fillWallet:hover {
+  background: #34245e;
+}
+.community .walletOptions a:not(.btn) {
+  text-decoration: none;
+  font-size: 0.92rem;
+  min-height: 44px;
+}
+.community .walletOptions a:not(.btn):hover {
+  text-decoration: underline;
+}
+.registrationDetails > .textAction {
+  margin: 8px auto -12px;
+}
+.registrationDetails > .walletLine:not(:first-child) {
+  margin-top: 12px;
+}
+@media (max-width: 370px), (min-width: 791px) and (max-width: 875px) {
+  .walletOptions {
+    gap: 4px 8px;
+  }
+  .walletOptions .fillWallet {
+    padding-inline: 10px;
+    font-size: 0.85rem;
+  }
+  .community .walletOptions a:not(.btn) {
+    font-size: 0.85rem;
+  }
 }
 .community .campaignGrid .joinBlock > a:not(.btn) {
   text-decoration: none;
@@ -694,7 +840,7 @@
   margin-bottom: 8px;
 }
 .entryTasks .taskNote,
-.entryTasks .signReminder {
+.entryTasks .addressReminder {
   font-size: 0.84rem;
   margin-top: 12px;
 }
@@ -712,13 +858,13 @@
   opacity: 1;
   filter: none;
 }
-.signReminder {
+.addressReminder {
   text-align: center;
 }
-.entryTasks .signReminder {
+.entryTasks .addressReminder {
   margin: 0 0 -12px;
 }
-.entryTasks .signReminder button {
+.entryTasks .addressReminder button {
   margin: 0;
   color: var(--violet);
 }

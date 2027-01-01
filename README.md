@@ -8,7 +8,9 @@ Quantara gives an agent a limited native QMS budget without sharing the treasury
 
 ## Waitlist and leaderboard
 
-[Join the waitlist](https://usequantara.com/#waitlist) with the owner wallet. Sign a one-time message with a dedicated QMS Testnet wallet. Signing the message costs no gas. A campaign deposit is a separate testnet transaction with a network fee. The [public leaderboard](https://usequantara.com/#leaderboard) lists the wallet address, linked treasury and score. No email or private key is collected. Sign out to end the session. Leave the waitlist to delete the registration and score. Public blockchain records remain.
+[Join the waitlist](https://usequantara.com/#waitlist) by pasting a public QMS Testnet address. **Connect wallet** can fill it in for you. Neither route requires a sign-in message to submit a campaign entry. The separate testnet deposit still needs authorization in your wallet and a network fee. The [public leaderboard](https://usequantara.com/#leaderboard) lists the address, linked treasury and score. No email or private key is collected.
+
+Enter an address and select **Check status** to look up its public rank. A receipt shows which wallet sent the deposit. Anyone can copy public receipts, so submitting one does not establish wallet ownership or give access to account controls. To manage a registered address, connect its wallet and sign a one-time message. Sign out to end the session. Leave the waitlist to delete the registration and score. Public blockchain records remain.
 
 ### Campaign entry
 
@@ -20,7 +22,7 @@ The service verifies the finalized receipt, canonical block, contract runtime, s
 
 ### Optional leaderboard tasks
 
-Open the app and follow the wallet walkthrough below. Return to the waitlist, enter the treasury address and choose **Verify activity**. The server checks the network, finalized block, direct deployment, runtime and owner. Each check reads up to 500 blocks from the last saved position in chunks of 100. Continue verification for older treasuries.
+Open the app and follow the wallet walkthrough below. Return to the waitlist, check your wallet status, sign in to manage your entry, enter the treasury address and choose **Verify activity**. The server checks the network, finalized block, direct deployment, runtime and owner. Each check reads up to 500 blocks from the last saved position in chunks of 100. Continue verification for older treasuries.
 
 | Task | Evidence worth one point |
 | --- | --- |
@@ -65,7 +67,7 @@ DB_PATH="$HOME/.quantara/community.sqlite" npm run community
 npm run preview
 ```
 
-Open [the local waitlist](http://127.0.0.1:4180/#waitlist). The preview proxies `/community/` to the local service on port 8787. A static build alone cannot record signups. For hosting, set `PUBLIC_ORIGIN` to the exact HTTPS site origin, keep the service private behind the same-origin reverse proxy and overwrite `X-Real-IP` with the trusted client IP. Use one process with a persistent private SQLite directory outside the web root. Five-minute challenges and one-day sessions are memory-only. Restarting requires another signature but preserves signups and progress.
+Open [the local waitlist](http://127.0.0.1:4180/#waitlist). The preview proxies `/community/` to the local service on port 8787. A static build alone cannot record signups. For hosting, set `PUBLIC_ORIGIN` to the exact HTTPS site origin, keep the service private behind the same-origin reverse proxy and overwrite `X-Real-IP` with the trusted client IP. Use one process with a persistent private SQLite directory outside the web root. Five-minute challenges and one-day sessions are memory-only. Restarting ends signed management sessions and preserves signups and progress. Without campaign settings, the local demo uses a signed wallet message to join.
 
 To enable the campaign, set the following three environment variables together on the community service before starting it. Leave all three unset for wallet-only registration without campaign tasks.
 

@@ -132,6 +132,15 @@ export function createCommunityServer({
     if (++entry.n > max)
       throw new InputError(429, "Too many attempts. Try again in a minute.");
   }
+  function rankOf({ score, earned, id }) {
+    return countAhead.get(score, score, earned, id).ahead + 1;
+  }
+  function publicRank(owner) {
+    const row = get.get(owner);
+    if (!row) return { registration: null };
+    const { address, score, treasury } = row;
+    return { registration: { address, score, treasury, rank: rankOf(row) } };
+  }
   function profile(owner) {
     const row = owner && get.get(owner);
     if (!row)
@@ -139,15 +148,75 @@ export function createCommunityServer({
         member: owner && campaign ? { address: owner, pending: true } : null,
       };
     const { id, earned, proofs, ...member } = row;
-    const rank = countAhead.get(row.score, row.score, earned, id).ahead + 1;
     return {
       member: {
         ...member,
-        rank,
+        rank: rankOf(row),
         proofs: JSON.parse(proofs),
         entry: getEntry.get(id),
       },
     };
+  }
+  async function enroll(owner, body, ip, signedIn) {
+    const { hash, reply } = readEntry(body, campaign);
+    if (taken.get(reply, hash))
+      throw new InputError(
+        409,
+        "This reply or transfer has already been submitted.",
+      );
+    if (checking.size >= 12 || checking.has(owner))
+      throw new InputError(
+        429,
+        "A check is already in progress. Try again shortly.",
+      );
+    limit("submit:" + ip, 24);
+    limit("entry:" + owner, 12);
+    checking.add(owner);
+    try {
+      const proof = await transfer({
+        owner,
+        treasury: campaign.treasury,
+        amount: campaign.amount,
+        hash,
+      });
+      if (signedIn && signedIn() !== owner)
+        throw new InputError(401, "Sign in again to submit.");
+      if (
+        proof.hash !== hash ||
+        !Number.isSafeInteger(proof.block) ||
+        proof.block <= 0
+      )
+        throw new InputError(
+          503,
+          "Retry the same transaction link after finality.",
+        );
+      if (taken.get(reply, hash))
+        throw new InputError(
+          409,
+          "This reply or transfer has already been submitted.",
+        );
+      db.exec("BEGIN IMMEDIATE");
+      try {
+        const now = Date.now();
+        const result = create.run(owner, now, now);
+        if (result.changes !== 1)
+          throw new InputError(409, "Already registered. Refresh the page.");
+        record.run(
+          result.lastInsertRowid,
+          reply,
+          hash,
+          proof.block,
+          campaign.post,
+          now,
+        );
+        db.exec("COMMIT");
+      } catch (e) {
+        db.exec("ROLLBACK");
+        throw e;
+      }
+    } finally {
+      checking.delete(owner);
+    }
   }
   async function handle(req, res) {
     const url = new URL(req.url, origin);
@@ -195,14 +264,40 @@ export function createCommunityServer({
     }
     if (
       req.method !== "POST" ||
-      !["challenge", "join", "submit", "verify", "leave", "logout"].some(
-        (action) => path === "/community/" + action,
-      )
+      ![
+        "challenge",
+        "join",
+        "submit",
+        "verify",
+        "leave",
+        "logout",
+        "rank",
+        "register",
+      ].some((action) => path === "/community/" + action)
     )
       throw new InputError(404, "Unknown request.");
     if (req.headers.origin !== origin)
       throw new InputError(403, "Use the Quantara site to continue.");
     const body = await readBody(req);
+    if (path === "/community/rank") {
+      limit("rank:" + ip, 60);
+      return publicRank(address(body.address));
+    }
+    if (path === "/community/register") {
+      // A public deposit proves the sender of the transfer, not control of the
+      // wallet by the visitor. Never issue a session or return owner details.
+      limit("register:" + ip, 24);
+      if (!campaign)
+        throw new InputError(409, "No campaign is active. Refresh the page.");
+      const owner = address(body.owner);
+      if (get.get(owner))
+        throw new InputError(
+          409,
+          "This wallet is already on the waitlist. Check its rank or sign in to manage it.",
+        );
+      await enroll(owner, body, ip);
+      return publicRank(owner);
+    }
     if (path === "/community/challenge") {
       limit("challenge:" + ip, 24);
       const owner = address(body.address);
@@ -281,66 +376,8 @@ export function createCommunityServer({
       if (row) return profile(owner);
       if (body.owner !== owner)
         throw new InputError(409, "Reconnect your original wallet.");
-      const { hash, reply } = readEntry(body, campaign);
-      if (taken.get(reply, hash))
-        throw new InputError(
-          409,
-          "This reply or transfer has already been submitted.",
-        );
-      if (checking.size >= 12 || checking.has(owner))
-        throw new InputError(
-          429,
-          "A check is already in progress. Try again shortly.",
-        );
-      limit("submit:" + ip, 24);
-      limit("entry:" + owner, 12);
-      checking.add(owner);
-      try {
-        const proof = await transfer({
-          owner,
-          treasury: campaign.treasury,
-          amount: campaign.amount,
-          hash,
-        });
-        if (current() !== owner)
-          throw new InputError(401, "Sign in again to submit.");
-        if (
-          proof.hash !== hash ||
-          !Number.isSafeInteger(proof.block) ||
-          proof.block <= 0
-        )
-          throw new InputError(
-            503,
-            "Retry the same transaction link after finality.",
-          );
-        if (taken.get(reply, hash))
-          throw new InputError(
-            409,
-            "This reply or transfer has already been submitted.",
-          );
-        db.exec("BEGIN IMMEDIATE");
-        try {
-          const now = Date.now();
-          const result = create.run(owner, now, now);
-          if (result.changes !== 1)
-            throw new InputError(409, "Already registered. Refresh the page.");
-          record.run(
-            result.lastInsertRowid,
-            reply,
-            hash,
-            proof.block,
-            campaign.post,
-            now,
-          );
-          db.exec("COMMIT");
-        } catch (e) {
-          db.exec("ROLLBACK");
-          throw e;
-        }
-        return profile(owner);
-      } finally {
-        checking.delete(owner);
-      }
+      await enroll(owner, body, ip, current);
+      return profile(owner);
     }
     if (!row) throw new InputError(403, "Submit your waitlist entry first.");
     const treasury = address(body.treasury);
