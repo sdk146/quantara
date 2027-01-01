@@ -5,7 +5,7 @@
   "scripts": {
     "build": "npm run compile && vite build",
     "start": "node server.mjs",
-    "test": "node --test --test-force-exit test/*.test.mjs",
+    "test": "node --test --test-force-exit test/*.test.mjs community*.test.mjs",
     "compile": "node scripts/compile.mjs",
     "release": "npm run compile && vite build --mode release --outDir release && node scripts/package-release.mjs",
     "pretest": "npm run compile",
@@ -13,7 +13,8 @@
     "check:wallet": "node scripts/wallet-flow.mjs",
     "check:ui": "node check.mjs",
     "probe": "npm run compile && node scripts/probe.mjs",
-    "preview": "vite preview --outDir release --host 127.0.0.1 --port 4180 --strictPort"
+    "preview": "vite preview --outDir release --host 127.0.0.1 --port 4180 --strictPort",
+    "community": "node communityServer.mjs"
   },
   "dependencies": {
     "@fontsource-variable/geist": "^6.0.2",

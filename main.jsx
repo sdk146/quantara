@@ -3,7 +3,6 @@ import { createRoot } from "react-dom/client";
 import "@fontsource-variable/geist";
 import {
   ArrowRight,
-  ArrowUpRight,
   Wallet,
   Bot,
   ShieldCheck,
@@ -28,6 +27,7 @@ import "./style.css";
 const homepageTitle = document.title;
 const localDemo = import.meta.env.MODE !== "release";
 const exampleTreasury = "#qms/0x3A29b2aC1B90ebFfB09b46dD116bc34086c4B2e3";
+const Community = React.lazy(() => import("./Community.jsx"));
 const Docs = React.lazy(() => import("./Docs.jsx"));
 const Testnet = React.lazy(() => import("./Testnet.jsx"));
 
@@ -138,14 +138,14 @@ function Landing() {
       <header>
         <Brand />
         <nav className={menu ? "open" : ""} onClick={() => setMenu(false)}>
-          <a href="#home">Overview</a>
           <a href="#product">Product</a>
           <a href="#workflow">How it works</a>
+          <a href="#leaderboard">Leaderboard</a>
           <a href="#docs">Docs</a>
           <ProjectLinks />
         </nav>
-        <a href="#qms" className="btn primary">
-          Launch app <ArrowUpRight />
+        <a href="#waitlist" className="btn primary">
+          Join waitlist
         </a>
         <button
           className="mobile"
@@ -883,17 +883,37 @@ function App() {
     window.addEventListener("hashchange", update);
     return () => window.removeEventListener("hashchange", update);
   }, []);
+  const communityTitle =
+    route === "waitlist"
+      ? "Waitlist"
+      : route === "leaderboard"
+        ? "Leaderboard"
+        : null;
   const inDocs = route === "docs" || route.startsWith("docs/");
   useEffect(() => {
     if (inDocs) return;
-    document.title =
-      localDemo && Object.hasOwn(sections, route)
+    document.title = communityTitle
+      ? "Quantara · " + communityTitle
+      : localDemo && Object.hasOwn(sections, route)
         ? "Quantara · " + route
         : homepageTitle;
     const el = document.getElementById(route);
     if (el) el.scrollIntoView();
     else window.scrollTo(0, 0);
-  }, [route, inDocs]);
+  }, [route, inDocs, communityTitle]);
+  if (communityTitle)
+    return (
+      <React.Suspense
+        fallback={<div className="loading">Opening {communityTitle}…</div>}
+      >
+        <Community
+          route={route}
+          Brand={Brand}
+          Modal={Modal}
+          ProjectFooter={ProjectFooter}
+        />
+      </React.Suspense>
+    );
   if (inDocs)
     return (
       <React.Suspense

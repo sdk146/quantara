@@ -482,3 +482,9 @@
 #docs h3 {
   margin: 30px 0 10px;
 }
+
+@media (max-width: 450px) {
+  .qms header .actions :is(.demoLink, a[href="#walkthrough"]) {
+    display: none;
+  }
+}

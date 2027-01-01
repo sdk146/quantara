@@ -1,4 +1,4 @@
-import { createServer } from "node:http";
+import { createCommunityServer } from "./communityServer.mjs";
 import { readFile } from "node:fs/promises";
 import { createChain } from "./chain.mjs";
 const chain = await createChain();
@@ -24,7 +24,7 @@ for (const [i, n] of [
 ])
   await chain.act({ type: "pay", i, n });
 let busy = false;
-createServer(async (req, res) => {
+async function serveDemo(req, res) {
   const end = (code, data) => {
     res.writeHead(code, {
       "Content-Type": "application/json",
@@ -93,6 +93,11 @@ createServer(async (req, res) => {
   } finally {
     busy = false;
   }
-}).listen(4178, "127.0.0.1", () => console.log("http://" + host));
+}
+createCommunityServer({ origin: "http://" + host, fallback: serveDemo }).listen(
+  4178,
+  "127.0.0.1",
+  () => console.log("http://" + host),
+);
 for (const signal of ["SIGINT", "SIGTERM"])
   process.on(signal, () => process.exit());

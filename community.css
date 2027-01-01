@@ -1,0 +1,429 @@
+.community {
+  min-height: 100dvh;
+  display: flex;
+  flex-direction: column;
+  background:
+    radial-gradient(ellipse at 15% 12%, #23145262, transparent 48%),
+    var(--community-bg, #050519);
+}
+.community header {
+  border-bottom: 1px solid var(--line);
+}
+.communityNav,
+.boardTitle,
+.boardMeta,
+.walletLine,
+.taskHeading,
+.taskLinks,
+.community .paging {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 14px;
+  flex-wrap: wrap;
+}
+.communityNav {
+  gap: clamp(22px, 3.6vw, 55px);
+  font-size: 0.94rem;
+}
+.communityNav a {
+  min-height: 44px;
+  color: #c9c7df;
+}
+.communityNav a[aria-current] {
+  color: #e3cfff;
+  text-decoration: underline;
+  text-decoration-color: #a977ff;
+  text-underline-offset: 9px;
+  text-decoration-thickness: 2px;
+}
+.community a:hover {
+  color: white;
+}
+.community :is(button, .btn) {
+  min-height: 44px;
+}
+.community main {
+  flex: 1;
+  width: min(1100px, 88%);
+  margin: clamp(42px, 5vw, 80px) auto 90px;
+  overflow-wrap: anywhere;
+}
+.community h1 {
+  font-size: clamp(2.25rem, 3.75vw, 3.5rem);
+  line-height: 1.09;
+  letter-spacing: -0.04em;
+  text-wrap: balance;
+}
+.community h2 {
+  font-size: clamp(1.36rem, 2.2vw, 1.75rem);
+}
+.community .communityIntro {
+  max-width: 62ch;
+  margin-top: 18px;
+  font-size: clamp(1.02rem, 1.33vw, 1.15rem);
+  line-height: 1.55;
+  color: #d0cce7;
+}
+.community main a:not(.btn) {
+  color: var(--violet);
+  width: fit-content;
+  font-weight: 510;
+  text-decoration: underline;
+  text-decoration-color: #725699;
+  text-underline-offset: 4px;
+  min-height: 36px;
+}
+.community main a:not(.btn):hover {
+  color: white;
+}
+.waitlistGrid {
+  display: grid;
+  grid-template-columns: minmax(0, 2fr) minmax(0, 2.65fr);
+  gap: clamp(46px, 7vw, 110px);
+  align-items: start;
+}
+.joinBlock {
+  margin-top: 30px;
+  padding: clamp(20px, 2.1vw, 32px);
+  background: linear-gradient(125deg, #181237, #0e0d27 75%);
+  border: 1px solid #39315f;
+  border-radius: 16px;
+}
+.joinBlock p {
+  font-size: 0.95rem;
+}
+.joinBlock p:not(:first-child) {
+  margin-top: 14px;
+}
+.community .joinBlock .primary {
+  width: 100%;
+  margin-top: 18px;
+  min-height: 48px;
+  font-size: 1rem;
+}
+.community .joinBlock > a:not(.btn) {
+  margin: 12px auto -4px;
+  min-height: 44px;
+  font-size: 0.94rem;
+}
+.community .walletLine {
+  gap: 8px;
+  margin: -7px 0;
+  font-size: 0.92rem;
+}
+.walletLine + .walletLine {
+  margin-top: 6px;
+}
+.community .textAction {
+  background: none;
+  border: none;
+  padding: 0;
+  color: var(--muted);
+  font-size: 0.87rem;
+}
+.community .textAction:hover {
+  color: white;
+  text-decoration: underline;
+}
+.joinBlock form {
+  margin: 21px 0 8px;
+}
+.joinBlock label {
+  display: block;
+  font-size: 0.94rem;
+  margin-bottom: 8px;
+  font-weight: 520;
+}
+.joinBlock input {
+  width: 100%;
+  min-height: 46px;
+  display: block;
+  background: #07061b;
+  padding: 10px 12px;
+  font-size: 1rem;
+}
+.joinBlock input::placeholder {
+  color: var(--muted);
+}
+.joinBlock form .textAction {
+  margin: 0 auto;
+}
+.joinBlock .notice {
+  color: #86e8cf;
+}
+.community p.error {
+  color: #ffb1b9;
+}
+.community .providerChoice {
+  width: 100%;
+  margin-top: 14px;
+  overflow-wrap: anywhere;
+}
+.taskHeading span {
+  color: #d6baff;
+  font-weight: 550;
+}
+.taskMeter {
+  display: flex;
+  gap: 6px;
+  margin: 17px 0 14px;
+}
+.taskMeter i {
+  background: #353054;
+  height: 5px;
+  flex: 1;
+  border-radius: 2px;
+  transition: background-color 0.25s ease-out;
+}
+.taskMeter .earned {
+  background: #b079ff;
+}
+.taskArea p,
+.boardMeta {
+  font-size: 0.94rem;
+  color: var(--muted);
+}
+.taskArea ol {
+  margin: 22px 0;
+  padding: 0;
+  list-style: none;
+}
+.taskArea li {
+  display: grid;
+  grid-template-columns: 32px minmax(0, 1fr);
+  gap: 16px;
+  padding: 19px 0;
+  border-top: 1px solid var(--line);
+}
+.taskArea li:last-child {
+  border-bottom: 1px solid var(--line);
+}
+.stepMark {
+  display: grid;
+  place-items: center;
+  width: 32px;
+  height: 32px;
+  border-radius: 50%;
+  background: #211940;
+  color: #d6baff;
+  font-size: 0.9rem;
+  font-weight: 600;
+}
+.cleared .stepMark {
+  color: #8af1db;
+  background: #143436;
+}
+.taskArea h3 {
+  font-size: 1.08rem;
+  letter-spacing: -0.014em;
+  margin: 2px 0 5px;
+}
+.taskArea li a {
+  font-size: 0.88rem;
+  gap: 4px;
+  margin-bottom: -6px;
+}
+.taskArea li svg {
+  width: 16px;
+  height: 16px;
+}
+.taskLinks {
+  justify-content: flex-start;
+  gap: 8px 24px;
+  font-size: 0.94rem;
+}
+.taskArea .taskNote {
+  margin-top: 16px;
+  font-size: 0.86rem;
+}
+.community .rankings {
+  max-width: 980px;
+}
+.boardTitle .btn {
+  padding: 0 24px;
+}
+.boardMeta {
+  margin: 35px 0 10px;
+  font-weight: 500;
+}
+.boardMeta button {
+  width: 44px;
+  padding: 0;
+}
+.rankings table {
+  width: 100%;
+  border-collapse: collapse;
+  text-align: left;
+  font-size: 0.98rem;
+}
+.rankings :is(th, td) {
+  padding: 10px 14px;
+  border-bottom: 1px solid var(--line);
+  font-weight: 500;
+}
+.rankings thead th {
+  color: #c7c3e4;
+  background: #15132e;
+  font-size: 0.88rem;
+  padding-block: 14px;
+}
+.rankings tr :first-child:is(th, td) {
+  width: 14%;
+}
+.rankings tr :last-child:is(th, td) {
+  text-align: right;
+}
+.rankings tbody td:last-child {
+  font-weight: 650;
+}
+.rankings tbody td span {
+  color: var(--muted);
+  font-size: 0.84rem;
+  font-weight: 450;
+}
+.rankings th small {
+  color: #87ead8;
+  font-weight: 550;
+}
+.rankings .myRow {
+  background: #1d1542;
+}
+.rankings .paging {
+  margin-top: 24px;
+}
+.emptyBoard {
+  border-block: 1px solid var(--line);
+  padding: clamp(50px, 6vw, 80px) 0;
+  text-align: center;
+}
+.emptyBoard p {
+  margin-top: 10px;
+}
+.emptyBoard a {
+  margin: 12px auto 0;
+}
+@media (max-width: 980px) {
+  .waitlistGrid {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1.2fr);
+    gap: 42px;
+  }
+  .landing nav {
+    gap: 14px;
+    font-size: 0.88rem;
+  }
+}
+@media (max-width: 790px) {
+  .community main {
+    margin-top: 34px;
+    margin-bottom: 54px;
+  }
+  .waitlistGrid {
+    display: block;
+  }
+  .entryArea {
+    margin-bottom: 40px;
+  }
+  .joinBlock {
+    margin-top: 22px;
+  }
+}
+@media (max-width: 680px) {
+  .community header {
+    display: grid;
+    height: auto;
+    grid-template-columns: 1fr auto;
+    gap: 8px;
+    padding: 12px 0 2px;
+  }
+  .communityNav {
+    grid-column: 1/-1;
+    grid-row: 2;
+    gap: 10px;
+    justify-content: space-around;
+    font-size: 0.9rem;
+  }
+  .community main {
+    width: 90%;
+  }
+  .community h1 {
+    font-size: clamp(1.9rem, 8vw, 2.4rem);
+  }
+  .community .communityIntro {
+    margin-top: 12px;
+  }
+  .taskArea li {
+    gap: 12px;
+  }
+  .taskLinks {
+    gap: 4px 18px;
+  }
+  .taskLinks .btn {
+    width: 100%;
+  }
+  .boardTitle .btn {
+    order: 2;
+  }
+  .rankings :is(th, td) {
+    padding: 9px 6px;
+    font-size: 0.87rem;
+  }
+  .rankings thead th {
+    font-size: 0.79rem;
+  }
+  .rankings tr :first-child:is(th, td) {
+    padding-left: 1px;
+    width: 13%;
+  }
+  .rankings tr :last-child:is(th, td) {
+    padding-right: 1px;
+  }
+  .rankings tbody td span {
+    display: none;
+  }
+  .boardMeta {
+    margin-top: 22px;
+  }
+  .community .paging {
+    gap: 4px;
+    font-size: 0.85rem;
+  }
+  .community .paging button {
+    padding-inline: 10px;
+  }
+}
+@media (max-width: 370px) {
+  .landing header .brand {
+    font-size: 0.87rem;
+    gap: 6px;
+  }
+  .landing header .btn {
+    padding: 0 8px;
+  }
+  .community .walletLine {
+    font-size: 0.85rem;
+  }
+  .joinBlock {
+    padding: 16px;
+  }
+  .rankings :is(th, td) {
+    padding-inline: 3px;
+    font-size: 0.8rem;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .taskMeter i {
+    transition: none;
+  }
+}
+
+.community main .communityIntro a:not(.btn) {
+  display: inline;
+  font-weight: 550;
+}
+.community button:disabled {
+  cursor: not-allowed;
+}
+.community .joinBlock .notice:empty {
+  display: none;
+}

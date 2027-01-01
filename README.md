@@ -6,6 +6,22 @@ Quantara gives an agent a limited native QMS budget without sharing the treasury
 
 [Quantara documentation](https://usequantara.com/#docs) covers the [contract architecture](https://usequantara.com/#docs/architecture), [payment lifecycle](https://usequantara.com/#docs/payments), [functions](https://usequantara.com/#docs/functions), [events](https://usequantara.com/#docs/events), [security limits](https://usequantara.com/#docs/security), [SDK integration](https://usequantara.com/#docs/sdk) and [transaction proofs](https://usequantara.com/#docs/proofs).
 
+## Waitlist and leaderboard
+
+[Join the waitlist](https://usequantara.com/#waitlist) with the owner wallet. The wallet signs a one-time message on QMS Testnet. Joining costs no gas. The [public leaderboard](https://usequantara.com/#leaderboard) lists the wallet address, linked treasury and score. No email or private key is collected. Sign out to end the session. Leave the waitlist to delete the registration and score. Public blockchain records remain.
+
+Open the app and follow the wallet walkthrough below. Return to the waitlist, enter the treasury address and choose **Verify activity**. The server checks the network, finalized block, direct deployment, runtime and owner. Each check reads up to 500 blocks from the last saved position in chunks of 100. Continue verification for older treasuries.
+
+| Task | Evidence worth one point |
+| --- | --- |
+| Fund a treasury | A positive deposit, including at deployment |
+| Set an agent policy | An active configuration with a positive budget |
+| Pay automatically | An executed payment with ID zero |
+| Request approval | A pending payment with a positive ID |
+| Approve a payment | An executed payment with a positive ID |
+
+Each task counts once per owner on a single treasury. Repeating payments or increasing amounts gives no extra points. Ties favor whoever first recorded that score. Switching treasuries requires confirmation and replaces prior progress after verification. Points indicate participation only.
+
 ## Verify the testnet run
 
 The [reference agent](scripts/reference-agent.mjs) used the [TypeScript SDK](sdk) to pay 1 test QMS and request 2 more. A separate owner signature released the second payment. [Inspect all six receipts](proofs) or verify the recorded run against QMS without a wallet.
@@ -27,6 +43,19 @@ Use Linux, Node 24, npm and Foundry Anvil 1.5 on the path. No environment file o
     npm start
 
 Open [QMS Testnet](http://127.0.0.1:4178/#qms). The landing page also links to the [isolated demo](http://127.0.0.1:4178/#Overview). Its loopback API controls disposable Anvil accounts and resets on restart. Keep the development server local. The signed testnet flow communicates directly with the wallet and QMS RPC, independently of the demo.
+
+The local demo also runs an in-memory waitlist on port 4178. It clears on restart. For a persistent local preview, run `npm run release`, then use two terminals.
+
+```sh
+# Terminal 1, from the repository root
+mkdir -p -m 700 "$HOME/.quantara"
+DB_PATH="$HOME/.quantara/community.sqlite" npm run community
+
+# Terminal 2, from the repository root
+npm run preview
+```
+
+Open [the local waitlist](http://127.0.0.1:4180/#waitlist). The preview proxies `/community/` to the local service on port 8787. A static build alone cannot record signups. For hosting, set `PUBLIC_ORIGIN` to the exact HTTPS site origin, keep the service private behind the same-origin reverse proxy and overwrite `X-Real-IP` with the trusted client IP. Use one process with a persistent private SQLite directory outside the web root. Five-minute challenges and one-day sessions are memory-only. Restarting requires another signature but preserves signups and progress.
 
 ## Wallet walkthrough
 

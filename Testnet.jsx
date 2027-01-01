@@ -703,6 +703,7 @@ export default function Testnet({ route, Brand, Modal, demo }) {
           ) : (
             <a href="#walkthrough">Watch demo</a>
           )}
+          <a href="#waitlist">Waitlist</a>
           <a href="#docs">
             <BookOpen />
             Docs
