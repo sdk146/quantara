@@ -9,6 +9,9 @@ import { qms } from "./wallet.mjs";
 import { addressOf, isHash } from "./qms.mjs";
 import { scanTreasury, ProofError } from "./communityProof.mjs";
 
+import { verifyTransfer } from "./communityTransfer.mjs";
+import { campaignSettings, readEntry } from "./communityCampaign.mjs";
+
 const milestones = ["fund", "configure", "automatic", "request", "approval"];
 const pageSize = 25;
 const sessionSeconds = 86400;
@@ -48,6 +51,12 @@ export function createCommunityServer({
   dbPath = ":memory:",
   origin,
   scan = scanTreasury,
+  campaign = campaignSettings({
+    post: process.env.WAITLIST_POST,
+    treasury: process.env.WAITLIST_TREASURY,
+    amount: process.env.WAITLIST_AMOUNT,
+  }),
+  transfer = verifyTransfer,
   fallback,
 }) {
   const site = new URL(origin);
@@ -64,10 +73,16 @@ export function createCommunityServer({
     PRAGMA busy_timeout = 3000;
     PRAGMA journal_mode = WAL;
     PRAGMA secure_delete = ON;
+    PRAGMA foreign_keys = ON;
     CREATE TABLE IF NOT EXISTS members(
       id INTEGER PRIMARY KEY AUTOINCREMENT, address TEXT UNIQUE NOT NULL,
       treasury TEXT, proofs TEXT NOT NULL DEFAULT '{}', score INTEGER NOT NULL DEFAULT 0,
       nextBlock INTEGER, finalizedBlock INTEGER, joined INTEGER NOT NULL, earned INTEGER NOT NULL
+    );
+    CREATE TABLE IF NOT EXISTS entries(
+      member INTEGER PRIMARY KEY REFERENCES members(id) ON DELETE CASCADE,
+      reply TEXT NOT NULL UNIQUE, hash TEXT NOT NULL UNIQUE, block INTEGER NOT NULL,
+      post TEXT NOT NULL, declared INTEGER NOT NULL
     );
     CREATE INDEX IF NOT EXISTS board ON members(score DESC, earned, id);
   `);
@@ -86,9 +101,16 @@ export function createCommunityServer({
   const save = db.prepare(
     `UPDATE members SET treasury=?, proofs=?, score=?, nextBlock=?, finalizedBlock=?, earned=? WHERE id=?`,
   );
+  const getEntry = db.prepare(
+    "SELECT hash, block FROM entries WHERE member = ?",
+  );
+  const taken = db.prepare("SELECT 1 FROM entries WHERE reply = ? OR hash = ?");
+  const record = db.prepare(
+    "INSERT INTO entries(member,reply,hash,block,post,declared) VALUES(?,?,?,?,?,?)",
+  );
   const remove = db.prepare("DELETE FROM members WHERE address=?");
   // Short-lived credentials and rate counters stay in memory. Only membership
-  // and public evidence persist across restarts of this single service.
+  // and submitted evidence persist across restarts of this single service.
   const challenges = new Map(),
     sessions = new Map(),
     limits = new Map(),
@@ -112,10 +134,20 @@ export function createCommunityServer({
   }
   function profile(owner) {
     const row = owner && get.get(owner);
-    if (!row) return { member: null };
+    if (!row)
+      return {
+        member: owner && campaign ? { address: owner, pending: true } : null,
+      };
     const { id, earned, proofs, ...member } = row;
     const rank = countAhead.get(row.score, row.score, earned, id).ahead + 1;
-    return { member: { ...member, rank, proofs: JSON.parse(proofs) } };
+    return {
+      member: {
+        ...member,
+        rank,
+        proofs: JSON.parse(proofs),
+        entry: getEntry.get(id),
+      },
+    };
   }
   async function handle(req, res) {
     const url = new URL(req.url, origin);
@@ -150,7 +182,7 @@ export function createCommunityServer({
     }
     limit("all:" + ip, 240);
     if (req.method === "GET" && path === "/community/me")
-      return profile(current());
+      return { ...profile(current()), campaign };
     if (req.method === "GET" && path === "/community/leaderboard") {
       const page = Number(url.searchParams.get("page") ?? 1);
       if (!Number.isSafeInteger(page) || page < 1 || page > 1000000)
@@ -163,7 +195,7 @@ export function createCommunityServer({
     }
     if (
       req.method !== "POST" ||
-      !["challenge", "join", "verify", "leave", "logout"].some(
+      !["challenge", "join", "submit", "verify", "leave", "logout"].some(
         (action) => path === "/community/" + action,
       )
     )
@@ -218,7 +250,7 @@ export function createCommunityServer({
       if (sessions.size >= 20000)
         throw new InputError(429, "Please try again later.");
       const now = Date.now();
-      create.run(owner, now, now);
+      if (!campaign) create.run(owner, now, now);
       sessions.delete(token);
       const sid = randomId();
       sessions.set(sid, { owner, expires: now + sessionSeconds * 1000 });
@@ -242,8 +274,76 @@ export function createCommunityServer({
       issue("");
       return { member: null };
     }
-    const treasury = address(body.treasury);
     const row = get.get(owner);
+    if (path === "/community/submit") {
+      if (!campaign)
+        throw new InputError(409, "No campaign is active. Refresh the page.");
+      if (row) return profile(owner);
+      if (body.owner !== owner)
+        throw new InputError(409, "Reconnect your original wallet.");
+      const { hash, reply } = readEntry(body, campaign);
+      if (taken.get(reply, hash))
+        throw new InputError(
+          409,
+          "This reply or transfer has already been submitted.",
+        );
+      if (checking.size >= 12 || checking.has(owner))
+        throw new InputError(
+          429,
+          "A check is already in progress. Try again shortly.",
+        );
+      limit("submit:" + ip, 24);
+      limit("entry:" + owner, 12);
+      checking.add(owner);
+      try {
+        const proof = await transfer({
+          owner,
+          treasury: campaign.treasury,
+          amount: campaign.amount,
+          hash,
+        });
+        if (current() !== owner)
+          throw new InputError(401, "Sign in again to submit.");
+        if (
+          proof.hash !== hash ||
+          !Number.isSafeInteger(proof.block) ||
+          proof.block <= 0
+        )
+          throw new InputError(
+            503,
+            "Retry the same transaction link after finality.",
+          );
+        if (taken.get(reply, hash))
+          throw new InputError(
+            409,
+            "This reply or transfer has already been submitted.",
+          );
+        db.exec("BEGIN IMMEDIATE");
+        try {
+          const now = Date.now();
+          const result = create.run(owner, now, now);
+          if (result.changes !== 1)
+            throw new InputError(409, "Already registered. Refresh the page.");
+          record.run(
+            result.lastInsertRowid,
+            reply,
+            hash,
+            proof.block,
+            campaign.post,
+            now,
+          );
+          db.exec("COMMIT");
+        } catch (e) {
+          db.exec("ROLLBACK");
+          throw e;
+        }
+        return profile(owner);
+      } finally {
+        checking.delete(owner);
+      }
+    }
+    if (!row) throw new InputError(403, "Submit your waitlist entry first.");
+    const treasury = address(body.treasury);
     const switching = !!row.treasury && row.treasury !== treasury;
     if (switching && body.replace !== row.treasury)
       throw new InputError(

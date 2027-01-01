@@ -5,6 +5,7 @@ import { parseSiweMessage } from "viem/siwe";
 import { qms, getSession, walletError } from "./wallet.mjs";
 import { useAccount } from "./useQms.js";
 import { short, explorer, addressOf, Issue } from "./qms.mjs";
+import { EntryForm, EntryWallet } from "./WaitlistEntry.jsx";
 import "./community.css";
 
 const tasks = [
@@ -71,6 +72,7 @@ function storedVault() {
   }
 }
 function useMember() {
+  const [campaign, configure] = useState(null);
   const [member, setMember] = useState(undefined);
   const [error, setError] = useState("");
   const [version, setVersion] = useState(0);
@@ -79,7 +81,10 @@ function useMember() {
     setError("");
     api("me")
       .then((data) => {
-        if (live) setMember(data.member);
+        if (live) {
+          configure(data.campaign);
+          setMember(data.member);
+        }
       })
       .catch((e) => {
         if (live) setError(e.message);
@@ -88,9 +93,15 @@ function useMember() {
       live = false;
     };
   }, [version]);
-  return { member, setMember, error, reload: () => setVersion((x) => x + 1) };
+  return {
+    member,
+    setMember,
+    campaign,
+    error,
+    reload: () => setVersion((x) => x + 1),
+  };
 }
-function SignIn({ Modal, onJoin }) {
+function SignIn({ Modal, onJoin, campaign }) {
   const wallet = useAccount();
   const [choose, setChoose] = useState(false);
   const [signing, setSigning] = useState(false);
@@ -153,8 +164,9 @@ function SignIn({ Modal, onJoin }) {
     <>
       <h1>Join the waitlist</h1>
       <p className="communityIntro">
-        Register your owner wallet for early access to future Quantara releases.
-        Complete tasks on QMS Testnet to move up the leaderboard.
+        {campaign
+          ? "Use a test wallet to register for early access. Complete the X tasks and submit a verified QMS Testnet deposit."
+          : "Register your owner wallet for early access to future Quantara releases. Complete tasks on QMS Testnet to move up the leaderboard."}
       </p>
       <div className="joinBlock">
         {account && (
@@ -173,8 +185,8 @@ function SignIn({ Modal, onJoin }) {
           </div>
         )}
         <p>
-          Sign a free message to join or return. Your wallet address, linked
-          treasury and score will be public.
+          Sign a free message to continue. Your wallet address, linked treasury
+          and score will be public.
         </p>
         <button
           className="primary"
@@ -189,7 +201,9 @@ function SignIn({ Modal, onJoin }) {
               ? "Connect wallet"
               : !wallet.ready
                 ? "Switch to QMS Testnet"
-                : "Sign and join"}
+                : campaign
+                  ? "Sign to continue"
+                  : "Sign and join"}
         </button>
         {(error || wallet.issue) && (
           <p role="alert" className="error">
@@ -325,6 +339,15 @@ function Member({ member, update, Modal }) {
           </a>
           <a href="#leaderboard">Rank #{number(member.rank)}</a>
         </div>
+        {member.entry && (
+          <a
+            target="_blank"
+            rel="noreferrer"
+            href={explorer + "/tx/" + member.entry.hash}
+          >
+            View verified waitlist deposit
+          </a>
+        )}
         {editing ? (
           <form
             onSubmit={(e) => {
@@ -446,7 +469,16 @@ function Member({ member, update, Modal }) {
   );
 }
 function Waitlist({ Modal }) {
-  const { member, setMember, error, reload } = useMember();
+  const { member, setMember, error, reload, campaign } = useMember();
+  const showEntry = campaign && (!member || member.pending);
+  async function signOut() {
+    try {
+      await api("logout", {});
+      update(null);
+    } catch (e) {
+      say(e.message);
+    }
+  }
   const [notice, say] = useState("");
   function update(next, reason) {
     setMember(next);
@@ -467,74 +499,82 @@ function Waitlist({ Modal }) {
               <p role="status">Checking registration…</p>
             )}
           </>
+        ) : member?.pending ? (
+          <EntryWallet owner={member.address} onExit={signOut} />
         ) : member ? (
           <Member {...{ Modal, member, update }} />
         ) : (
-          <SignIn Modal={Modal} onJoin={update} />
+          <SignIn Modal={Modal} campaign={campaign} onJoin={update} />
         )}
         {notice && <p role="alert">{notice}</p>}
       </div>
-      <section className="taskArea" aria-labelledby="tasksHeading">
-        <div className="taskHeading">
-          <h2 id="tasksHeading">Testnet tasks</h2>
-          <span>{member?.score || 0} of 5</span>
-        </div>
-        <div className="taskMeter" aria-hidden="true">
-          {tasks.map(([key]) => (
-            <i key={key} className={member?.proofs[key] ? "earned" : ""} />
-          ))}
-        </div>
-        <p>
-          Earn one point per finalized task. Repeats don’t count. These example
-          amounts use faucet funds only.
-        </p>
-        <ol>
-          {tasks.map(([key, title, detail], i) => {
-            const proof = member?.proofs[key];
-            return (
-              <li className={proof ? "cleared" : ""} key={key}>
-                <span className="stepMark" aria-hidden="true">
-                  {proof ? <Check /> : i + 1}
-                </span>
-                <div>
-                  <h3>{title}</h3>
-                  <p>{detail}</p>
-                  {proof && (
-                    <a
-                      target="_blank"
-                      rel="noreferrer"
-                      href={explorer + "/tx/" + proof}
-                    >
-                      Verified · View receipt <ArrowUpRight />
-                    </a>
-                  )}
-                </div>
-              </li>
-            );
-          })}
-        </ol>
-        <div className="taskLinks">
-          <a
-            className="btn"
-            href={member?.treasury ? "#qms/" + member.treasury : "#qms"}
-          >
-            {member?.treasury ? "Open treasury" : "Start on testnet"}
-          </a>
-          <a href="#docs/setup">Setup guide</a>
-          <a
-            href="https://faucet.testnet.qms.finance/"
-            target="_blank"
-            rel="noreferrer"
-          >
-            QMS faucet
-          </a>
-        </div>
-        <p className="taskNote">
-          Use separate owner and agent wallets. Sign each transaction in the
-          app, then return here to verify. Points track participation and don’t
-          guarantee access or rewards.
-        </p>
-      </section>
+      {showEntry ? (
+        <EntryForm {...{ campaign, member, api, update }} />
+      ) : (
+        member !== undefined && (
+          <section className="taskArea" aria-labelledby="tasksHeading">
+            <div className="taskHeading">
+              <h2 id="tasksHeading">Testnet tasks</h2>
+              <span>{member?.score || 0} of 5</span>
+            </div>
+            <div className="taskMeter" aria-hidden="true">
+              {tasks.map(([key]) => (
+                <i key={key} className={member?.proofs[key] ? "earned" : ""} />
+              ))}
+            </div>
+            <p>
+              Earn one point per finalized task. Repeats don’t count. These
+              example amounts use faucet funds only.
+            </p>
+            <ol>
+              {tasks.map(([key, title, detail], i) => {
+                const proof = member?.proofs[key];
+                return (
+                  <li className={proof ? "cleared" : ""} key={key}>
+                    <span className="stepMark" aria-hidden="true">
+                      {proof ? <Check /> : i + 1}
+                    </span>
+                    <div>
+                      <h3>{title}</h3>
+                      <p>{detail}</p>
+                      {proof && (
+                        <a
+                          target="_blank"
+                          rel="noreferrer"
+                          href={explorer + "/tx/" + proof}
+                        >
+                          Verified · View receipt <ArrowUpRight />
+                        </a>
+                      )}
+                    </div>
+                  </li>
+                );
+              })}
+            </ol>
+            <div className="taskLinks">
+              <a
+                className="btn"
+                href={member?.treasury ? "#qms/" + member.treasury : "#qms"}
+              >
+                {member?.treasury ? "Open treasury" : "Start on testnet"}
+              </a>
+              <a href="#docs/setup">Setup guide</a>
+              <a
+                href="https://faucet.testnet.qms.finance/"
+                target="_blank"
+                rel="noreferrer"
+              >
+                QMS faucet
+              </a>
+            </div>
+            <p className="taskNote">
+              Use separate owner and agent wallets. Sign each transaction in the
+              app, then return here to verify. Points track participation and
+              don’t guarantee access or rewards.
+            </p>
+          </section>
+        )
+      )}
     </main>
   );
 }
@@ -551,7 +591,7 @@ function Leaderboard() {
     report("");
     api("me")
       .then((x) => {
-        if (live) identify(x.member?.address);
+        if (live) identify(x.member?.pending ? null : x.member?.address);
       })
       .catch(() => {});
     api("leaderboard?page=" + page)
@@ -663,7 +703,7 @@ function Leaderboard() {
           <div className="emptyBoard">
             <h2>No wallets ranked yet</h2>
             <p>Join the waitlist with your owner wallet to appear here.</p>
-            <a href="#waitlist">See the five tasks</a>
+            <a href="#waitlist">See waitlist tasks</a>
           </div>
         ))}
       {view && view.total > view.pageSize && (

@@ -8,7 +8,17 @@ Quantara gives an agent a limited native QMS budget without sharing the treasury
 
 ## Waitlist and leaderboard
 
-[Join the waitlist](https://usequantara.com/#waitlist) with the owner wallet. The wallet signs a one-time message on QMS Testnet. Joining costs no gas. The [public leaderboard](https://usequantara.com/#leaderboard) lists the wallet address, linked treasury and score. No email or private key is collected. Sign out to end the session. Leave the waitlist to delete the registration and score. Public blockchain records remain.
+[Join the waitlist](https://usequantara.com/#waitlist) with the owner wallet. Sign a one-time message with a dedicated QMS Testnet wallet. Signing the message costs no gas. A campaign deposit is a separate testnet transaction with a network fee. The [public leaderboard](https://usequantara.com/#leaderboard) lists the wallet address, linked treasury and score. No email or private key is collected. Sign out to end the session. Leave the waitlist to delete the registration and score. Public blockchain records remain.
+
+### Campaign entry
+
+When the campaign is active, follow [@usequantara](https://x.com/usequantara), like and repost the linked announcement, then reply with your public test wallet address. This connects your X identity to the wallet publicly. Paste the link to your own reply. Social actions are self-reported. Quantara checks the URL format and prevents duplicate reply IDs. It does not read replies or access your X account.
+
+Use the [official faucet](https://faucet.testnet.qms.finance/) for test funds. Send the exact amount shown to the displayed Quantara treasury from the same wallet on chain 19480. You can send native test QMS directly or call `deposit()`. Only use test funds. The recipient treasury owner controls the deposit. Paste the QMSScan transaction URL or hash and select **Submit**. A pending receipt can be checked again with the same link. Never send another payment solely because a check timed out.
+
+The service verifies the finalized receipt, canonical block, contract runtime, sender, recipient, exact amount and deposit event before registering a new entry. The reply ID, campaign post, confirmation time, transfer hash and block are stored with the signup. The leaderboard omits the reply ID. Signing in alone does not register a new member during a campaign. Existing members keep their progress.
+
+### Optional leaderboard tasks
 
 Open the app and follow the wallet walkthrough below. Return to the waitlist, enter the treasury address and choose **Verify activity**. The server checks the network, finalized block, direct deployment, runtime and owner. Each check reads up to 500 blocks from the last saved position in chunks of 100. Continue verification for older treasuries.
 
@@ -56,6 +66,14 @@ npm run preview
 ```
 
 Open [the local waitlist](http://127.0.0.1:4180/#waitlist). The preview proxies `/community/` to the local service on port 8787. A static build alone cannot record signups. For hosting, set `PUBLIC_ORIGIN` to the exact HTTPS site origin, keep the service private behind the same-origin reverse proxy and overwrite `X-Real-IP` with the trusted client IP. Use one process with a persistent private SQLite directory outside the web root. Five-minute challenges and one-day sessions are memory-only. Restarting requires another signature but preserves signups and progress.
+
+To enable the campaign, set the following three environment variables together on the community service before starting it. Leave all three unset for wallet-only registration without campaign tasks.
+
+| Variable | Value |
+| --- | --- |
+| `WAITLIST_POST` | Canonical @usequantara announcement URL on X |
+| `WAITLIST_TREASURY` | Public address of the receiving AgentTreasury on QMS Testnet |
+| `WAITLIST_AMOUNT` | Exact positive decimal amount in test QMS |
 
 ## Wallet walkthrough
 

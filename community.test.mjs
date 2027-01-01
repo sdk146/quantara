@@ -13,16 +13,24 @@ const origin = "http://127.0.0.1:4180";
 const wallet = () => privateKeyToAccount(generatePrivateKey());
 const hash = (n) => "0x" + n.toString(16).padStart(64, "0");
 
-// Only the QMS reader is replaced. Requests go through the HTTP boundary,
+// Only the QMS readers are replaced. Requests go through the HTTP boundary,
 // real wallet signatures and a separate SQLite store for every test.
 async function start(
   t,
   {
     dbPath = ":memory:",
     scan = async () => assert.fail("Unexpected scan"),
+    campaign = null,
+    transfer = async () => assert.fail("Unexpected transfer verification"),
   } = {},
 ) {
-  const server = createCommunityServer({ origin, dbPath, scan });
+  const server = createCommunityServer({
+    origin,
+    dbPath,
+    scan,
+    campaign,
+    transfer,
+  });
   server.listen(0, "127.0.0.1");
   await once(server, "listening");
   const base = "http://127.0.0.1:" + server.address().port + "/community/";
@@ -78,7 +86,7 @@ async function start(
       signature: await account.signMessage({ message: data.message }),
     };
   }
-  async function enroll(account) {
+  async function signIn(account) {
     const body = await challenge(account);
     const { data, cookie, setCookie } = await request("join", { body });
     assert.equal(data.member.address, account.address);
@@ -88,7 +96,7 @@ async function start(
   }
   return {
     request,
-    enroll,
+    signIn,
     challenge,
     close,
     me: async (cookie) => (await request("me", { cookie })).data.member,
@@ -124,12 +132,12 @@ test("joining requires a wallet signature for the issued challenge and the inten
     status: "4xx",
   });
   assert.equal((await app.board()).total, 0);
-  const { cookie, member, body } = await app.enroll(owner);
+  const { cookie, member, body } = await app.signIn(owner);
   assert.equal(member.score, 0);
   assert.equal(member.rank, 1);
   assert.equal((await app.me(cookie)).address, owner.address);
   await app.request("join", { body, status: "4xx" });
-  await app.enroll(owner);
+  await app.signIn(owner);
   assert.equal((await app.board()).total, 1);
 });
 
@@ -160,8 +168,8 @@ test("only server-verified milestones count once and move a member up the leader
       return pages.shift();
     },
   });
-  const earlier = await app.enroll(wallet());
-  const { cookie } = await app.enroll(owner);
+  const earlier = await app.signIn(wallet());
+  const { cookie } = await app.signIn(owner);
   assert.equal((await app.me(earlier.cookie)).rank, 1);
   const first = await app.verify(cookie, treasury);
   assert.equal(first.score, 2);
@@ -214,7 +222,7 @@ test("a failed QMS read keeps the last confirmed progress and retries from the s
       };
     },
   });
-  const { cookie } = await app.enroll(wallet());
+  const { cookie } = await app.signIn(wallet());
   const treasury = wallet().address;
   await app.verify(cookie, treasury);
   await app.request("verify", { body: { treasury }, cookie, status: 503 });
@@ -238,26 +246,26 @@ test("SQLite persists enrollment and score across restarts, logout keeps them an
       proofs: { fund: hash(1) },
     }),
   });
-  const { cookie } = await app.enroll(owner);
+  const { cookie } = await app.signIn(owner);
   await app.verify(cookie, treasury);
   await app.close();
   const restored = await start(t, { dbPath });
   t.after(() => rm(dir, { recursive: true, force: true }));
   assert.equal((await restored.board()).total, 1);
   assert.equal(await restored.me(cookie), null);
-  const active = await restored.enroll(owner);
+  const active = await restored.signIn(owner);
   assert.equal(active.member.score, 1);
   assert.equal(active.member.treasury, treasury);
   await restored.request("logout", { cookie: active.cookie, body: {} });
   assert.equal(await restored.me(active.cookie), null);
   assert.equal((await restored.board()).total, 1);
-  const one = await restored.enroll(owner);
-  const two = await restored.enroll(owner);
+  const one = await restored.signIn(owner);
+  const two = await restored.signIn(owner);
   await restored.request("leave", { cookie: two.cookie, body: {} });
   assert.equal(await restored.me(one.cookie), null);
   assert.equal(await restored.me(two.cookie), null);
   assert.equal((await restored.board()).total, 0);
-  const fresh = await restored.enroll(owner);
+  const fresh = await restored.signIn(owner);
   assert.equal(fresh.member.score, 0);
 });
 
@@ -279,7 +287,7 @@ test("switching treasury needs confirmation and discards old progress only after
       };
     },
   });
-  const { cookie } = await app.enroll(wallet());
+  const { cookie } = await app.signIn(wallet());
   await app.verify(cookie, first);
   await app.request("verify", {
     cookie,
@@ -307,7 +315,7 @@ test("a pending scan cannot duplicate work or restore a member who left", async 
     },
   });
   const owner = wallet();
-  const { cookie } = await app.enroll(owner);
+  const { cookie } = await app.signIn(owner);
   const body = { treasury: wallet().address };
   const pending = app.request("verify", { cookie, body, status: 401 });
   try {
@@ -323,4 +331,138 @@ test("a pending scan cannot duplicate work or restore a member who left", async 
     await pending;
   }
   assert.equal((await app.board()).total, 0);
+});
+
+const campaignConfig = () => ({
+  post: "https://x.com/usequantara/status/1234567890123456789",
+  treasury: wallet().address,
+  amount: "0.1",
+});
+function submission(owner, n = 1) {
+  return {
+    owner: owner.address,
+    follow: true,
+    like: true,
+    repost: true,
+    reply: "https://x.com/user/status/" + (1234567890123456789n + BigInt(n)),
+    transaction: "https://testnet.qmsscan.io/tx/" + hash(n),
+  };
+}
+const confirmed = async ({ hash }) => ({ hash, block: 1234 });
+
+test("campaign sign-in is private until a confirmed entry, and submitting again is idempotent", async (t) => {
+  const campaign = campaignConfig();
+  const calls = [];
+  const app = await start(t, {
+    campaign,
+    transfer: async (args) => {
+      calls.push(args);
+      return confirmed(args);
+    },
+  });
+  const owner = wallet();
+  const { cookie, member } = await app.signIn(owner);
+  assert.equal(member.pending, true);
+  assert.equal((await app.me(cookie)).pending, true);
+  assert.deepEqual((await app.board()).rows, []);
+  await app.request("verify", {
+    cookie,
+    body: { owner: owner.address, treasury: wallet().address },
+    status: "4xx",
+  });
+  const body = submission(owner);
+  const { data } = await app.request("submit", { cookie, body });
+  assert.equal(data.member.rank, 1);
+  assert.equal(data.member.score, 0);
+  assert.deepEqual(data.member.entry, { hash: hash(1), block: 1234 });
+  const again = await app.request("submit", { cookie, body });
+  assert.deepEqual(again.data.member.entry, data.member.entry);
+  assert.deepEqual(calls, [
+    {
+      owner: owner.address,
+      treasury: campaign.treasury,
+      amount: campaign.amount,
+      hash: hash(1),
+    },
+  ]);
+  const board = await app.board();
+  assert.equal(board.total, 1);
+  assert.equal(board.rows[0].address, owner.address);
+  assert.equal(board.rows[0].score, 0);
+  assert.equal(board.verified, 0);
+  assert.ok(!JSON.stringify(board).includes(body.reply));
+  const back = await app.signIn(owner);
+  assert.deepEqual(back.member.entry, data.member.entry);
+});
+
+test("campaign requires all confirmations, correct proof URLs and the signed-in wallet", async (t) => {
+  const campaign = campaignConfig();
+  const app = await start(t, { campaign });
+  const owner = wallet();
+  const { cookie } = await app.signIn(owner);
+  const valid = submission(owner);
+  await app.request("submit", { body: valid, status: "4xx" });
+  for (const change of [
+    { owner: wallet().address },
+    { follow: false },
+    { like: false },
+    { repost: false },
+    { reply: "invalid" },
+    { reply: valid.reply.replace("x.com", "example.org") },
+    { reply: campaign.post.replace("usequantara", "user") },
+    { transaction: "https://testnet.qmsscan.io/tx/0x1234" },
+    {
+      transaction: valid.transaction.replace(
+        "testnet.qmsscan.io",
+        "example.org",
+      ),
+    },
+  ]) {
+    await app.request("submit", {
+      cookie,
+      body: { ...valid, ...change },
+      status: "4xx",
+    });
+  }
+  assert.equal((await app.me(cookie)).pending, true);
+  assert.equal((await app.board()).total, 0);
+});
+
+test("a pending transfer can be checked again and each reply and transfer counts for only one wallet", async (t) => {
+  let finalized = false;
+  const app = await start(t, {
+    campaign: campaignConfig(),
+    transfer: async (args) => {
+      if (!finalized) throw new ProofError("Waiting for finality.");
+      return confirmed(args);
+    },
+  });
+  const alice = wallet(),
+    bob = wallet();
+  const original = submission(alice),
+    next = submission(bob, 2);
+  const first = await app.signIn(alice);
+  await app.request("submit", {
+    cookie: first.cookie,
+    body: original,
+    status: "4xx",
+  });
+  assert.equal((await app.board()).total, 0);
+  finalized = true;
+  await app.request("submit", { cookie: first.cookie, body: original });
+  const second = await app.signIn(bob);
+  for (const duplicate of [
+    { reply: original.reply },
+    { transaction: original.transaction },
+  ]) {
+    await app.request("submit", {
+      cookie: second.cookie,
+      body: { ...next, ...duplicate },
+      status: "4xx",
+    });
+  }
+  assert.equal((await app.me(second.cookie)).pending, true);
+  assert.equal((await app.board()).total, 1);
+  await app.request("submit", { cookie: second.cookie, body: next });
+  assert.equal((await app.board()).total, 2);
 });

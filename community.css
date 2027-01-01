@@ -427,3 +427,98 @@
 .community .joinBlock .notice:empty {
   display: none;
 }
+.community .entryTasks h2 {
+  margin-bottom: 9px;
+}
+.community .entryTasks li {
+  padding: 13px 0;
+}
+.community .entryTasks li h3 {
+  margin: 2px 0;
+}
+.community .entryTasks li a:not(.btn) {
+  display: inline;
+  font-size: inherit;
+}
+.entryTasks label {
+  display: block;
+  margin-top: 12px;
+  font-size: 0.91rem;
+  font-weight: 550;
+}
+.entryTasks input:not([type="checkbox"]) {
+  padding: 10px 12px;
+  min-height: 44px;
+  font-size: 1rem;
+}
+.entryTasks input::placeholder {
+  color: var(--muted);
+}
+.entryTasks .confirmTask {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-height: 40px;
+  font-weight: 430;
+  color: #cfcae7;
+  margin-top: 0;
+  cursor: pointer;
+}
+.community .entryTasks input[type="checkbox"] {
+  width: 18px;
+  height: 18px;
+  min-height: 18px;
+  padding: 0;
+  margin: 0;
+  flex-shrink: 0;
+  cursor: pointer;
+  accent-color: #8140e6;
+}
+.entryTasks form > .primary {
+  width: 100%;
+  min-height: 46px;
+  font-size: 1rem;
+}
+.entryTasks .error {
+  margin: 0 0 12px;
+}
+.copyAddress {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  justify-content: space-between;
+  background: #100d28;
+  border: 1px solid var(--line);
+  padding: 3px 5px 3px 12px;
+  margin: 12px 0 8px;
+  border-radius: 8px;
+}
+.copyAddress code {
+  font-size: 0.88rem;
+  line-height: 1.55;
+  user-select: all;
+}
+.copyAddress button {
+  width: 44px;
+  flex-shrink: 0;
+  padding: 0;
+  background: transparent;
+  border: 0;
+}
+.copyAddress button:hover {
+  background: #2a2450;
+}
+.copyAddress + span {
+  color: #86e8cf;
+  font-size: 0.86rem;
+}
+@media (max-width: 680px) {
+  .entryTasks li {
+    gap: 10px;
+    grid-template-columns: 28px minmax(0, 1fr);
+  }
+  .entryTasks .stepMark {
+    width: 28px;
+    height: 28px;
+  }
+}
