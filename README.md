@@ -2,13 +2,13 @@
 
 Quantara gives an agent a limited native QMS budget without sharing the treasury owner’s key. The owner sets one supplier, a lifetime budget, a UTC daily cap and an automatic payment limit. The contract rechecks the limits on settlement. Use test accounts and faucet funds only. Contracts are experimental and unaudited.
 
-[View the live treasury](https://usequantara.com/#qms/0x3A29b2aC1B90ebFfB09b46dD116bc34086c4B2e3) · [Watch the 57-second walkthrough](https://usequantara.com/#walkthrough) · [Set up a treasury](https://usequantara.com/#docs/setup)
+[View the live treasury](https://usequantara.com/#qms/0x3A29b2aC1B90ebFfB09b46dD116bc34086c4B2e3) · [Watch the 57-second walkthrough](https://usequantara.com/#walkthrough) · [Set up a treasury](https://usequantara.com/docs#setup)
 
-[Quantara documentation](https://usequantara.com/#docs) covers the [contract architecture](https://usequantara.com/#docs/architecture), [payment lifecycle](https://usequantara.com/#docs/payments), [functions](https://usequantara.com/#docs/functions), [events](https://usequantara.com/#docs/events), [security limits](https://usequantara.com/#docs/security), [SDK integration](https://usequantara.com/#docs/sdk) and [transaction proofs](https://usequantara.com/#docs/proofs).
+[Quantara documentation](https://usequantara.com/docs) covers the [contract architecture](https://usequantara.com/docs#architecture), [payment lifecycle](https://usequantara.com/docs#payments), [functions](https://usequantara.com/docs#functions), [events](https://usequantara.com/docs#events), [security limits](https://usequantara.com/docs#security), [SDK integration](https://usequantara.com/docs#sdk) and [transaction proofs](https://usequantara.com/docs#proofs).
 
 ## Waitlist and leaderboard
 
-[Join the waitlist](https://usequantara.com/#waitlist) by pasting a public QMS Testnet address. **Connect wallet** can fill it in for you. Neither route requires a sign-in message to submit a campaign entry. The separate testnet deposit still needs authorization in your wallet and a network fee. The [public leaderboard](https://usequantara.com/#leaderboard) lists the address, linked treasury and score. No email or private key is collected.
+[Join the waitlist](https://usequantara.com/waitlist) by pasting a public QMS Testnet address. **Connect wallet** can fill it in for you. Neither route requires a sign-in message to submit a campaign entry. The separate testnet deposit still needs authorization in your wallet and a network fee. The [public leaderboard](https://usequantara.com/leaderboard) lists the address, linked treasury and score. No email or private key is collected.
 
 Enter an address and select **Check status** to look up its public rank. A receipt shows which wallet sent the deposit. Anyone can copy public receipts, so submitting one does not establish wallet ownership or give access to account controls. To manage a registered address, connect its wallet and sign a one-time message. Sign out to end the session. Leave the waitlist to delete the registration and score. Public blockchain records remain.
 
@@ -67,7 +67,7 @@ DB_PATH="$HOME/.quantara/community.sqlite" npm run community
 npm run preview
 ```
 
-Open [the local waitlist](http://127.0.0.1:4180/#waitlist). The preview proxies `/community/` to the local service on port 8787. A static build alone cannot record signups. For hosting, set `PUBLIC_ORIGIN` to the exact HTTPS site origin, keep the service private behind the same-origin reverse proxy and overwrite `X-Real-IP` with the trusted client IP. Use one process with a persistent private SQLite directory outside the web root. Five-minute challenges and one-day sessions are memory-only. Restarting ends signed management sessions and preserves signups and progress. Without campaign settings, the local demo uses a signed wallet message to join.
+Open [the local waitlist](http://127.0.0.1:4180/waitlist). The preview proxies `/community/` to the local service on port 8787. A static build alone cannot record signups. For hosting, set `PUBLIC_ORIGIN` to the exact HTTPS site origin, keep the service private behind the same-origin reverse proxy and overwrite `X-Real-IP` with the trusted client IP. Use one process with a persistent private SQLite directory outside the web root. Five-minute challenges and one-day sessions are memory-only. Restarting ends signed management sessions and preserves signups and progress. Without campaign settings, the local demo uses a signed wallet message to join.
 
 To enable the campaign, set the following three environment variables together on the community service before starting it. Leave all three unset for wallet-only registration without campaign tasks.
 
@@ -99,6 +99,8 @@ The most recently opened treasury address and one transaction record are stored 
     npm run release
 
 Host only the contents of release/ at the root of an HTTPS site after authorization. This build omits the local dashboard, API and Anvil process. Preserve the _headers policy or configure its equivalent on the host. Serve MP4 byte ranges for seeking. No external publishing is performed by these scripts.
+
+Serve `/waitlist`, `/leaderboard` and `/docs` from their matching HTML files in the build output. Redirect the `.html` and trailing slash variants to the clean URL. Return 404 for unknown paths. The public pages include their own HTML and metadata before JavaScript runs. Rankings, registration and wallet state load in the browser. Older bookmarks such as `/#docs/sdk` still reach the correct section.
 
 The site includes AgentTreasury.json (ABI, creation bytecode, runtime hash), standard-input.json (compiler source and settings), and the narrated walkthrough. To verify an actual deployment, compare its runtime hash to the artifact and use the standard JSON input with Solidity 0.8.30, optimizer 200, Cancun and contracts/AgentTreasury.sol:AgentTreasury. No constructor arguments. [QMS deployment guide](https://docs.qms.finance/for-developers/deploy-a-smart-contract/).
 

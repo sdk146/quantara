@@ -54,7 +54,7 @@ export default function ProofGuide() {
       <p>
         The supplier received <strong>3 test QMS</strong> in total. The treasury
         retained 2 QMS. The agent paid gas from a separate wallet. Compare the{" "}
-        <a href={"#qms/" + proof.treasury}>example treasury</a> with the{" "}
+        <a href={"/#qms/" + proof.treasury}>example treasury</a> with the{" "}
         <a
           href={explorer + "/address/" + proof.supplier}
           target="_blank"

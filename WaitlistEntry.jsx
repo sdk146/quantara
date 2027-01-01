@@ -119,7 +119,7 @@ export function WalletField({
       </form>
       <div className="walletOptions">
         {children}
-        <a href="#leaderboard">View leaderboard</a>
+        <a href="/leaderboard">View leaderboard</a>
       </div>
     </div>
   );
@@ -140,7 +140,7 @@ export function EntryWallet({ owner, onExit }) {
           </button>
         </div>
         <Address value={owner} label="wallet address" />
-        <a href="#leaderboard">View leaderboard</a>
+        <a href="/leaderboard">View leaderboard</a>
       </div>
     </>
   );
